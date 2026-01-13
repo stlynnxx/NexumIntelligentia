@@ -1,0 +1,1255 @@
+8/17/25- Tomorrow we should focus on following the path of gene generation and making sure it's all c lean an executing well.
+Remember, it gets called from traitr and attributes will be set within Allele and Phenotype Attributes will pull from allele after the logic
+within allele is triggered form traitr
+
+8/18/25- We need to ensure that every gene in a genome is ran off of the same, singular allele instance.
+Tomorrow we need to again focus on following gene paths through traitr and implementing the aforementioned allele instance.
+
+We should instantiate each gene in Genome's __init__ so it can all use the same allele instance, the allele logic will set values which
+will be translated and assigned in phenotype
+
+
+8/20/25- Today's work was minimal; we stared at the code hopelessly for a bit and then added a list named completed_genes and added logic to traitrr to append
+completed genes to the list, for future checking against. We also just worked on the gene calls in Genome.
+
+We should reconsider traitrr entirely.
+
+At least I showed up!
+
+
+8/21/25-
+
+I think that before we move forward in genome/phenotype we need to think about how we will be calling all of these and generating an agent, at least
+in it's beginning stages.
+
+We should call phenotype which triggers generating a full genome in order to construct a genotype. This of course is for static birth, and will be
+irrelevant in inhereitence.
+
+
+We built a rough Agent class in test.py with a smol __init__ to explore how we'll spark the entire process, and then from there started just tracing logic through allele,
+ironing out kinks. Eye color is being totally reworked, and hair color will feel the effects of the changes to eye color, in a good way.
+We had to spend some time calculating the potential melanin values for oca2 and herc2, but, at least they finally make sense.
+We're going to be having to build more individualized gene logic within allele, but, it'll be much cleaner this way in the end, and well
+worth it.
+
+Then I realized there was no need for seperate eye_melanin and hair_melanin dicts and combined them into one melanin_dict
+
+Our current dilemma- we need an allele instance that is mutual across Genome/Phenotype, I think.
+
+The issue stems from Phenotype.eye_color_debug. It should set self.eye color to self.traitr("eye_color"), but traitr does not return that trait but merely runs allele
+which sets it internally and we cannot grab it from allele without an instance and instance requires feeding in a gene name and trait name. There has to be an answer that's
+obvious and i'm not seeing; it's time for a break.
+
+
+We came back a bit later and have done some more work. The answer to the problem in the above paragraph is to roll genes in Allele from within the Genome __init__.
+So, right now we have, although inaccurately titled, self.OCA2 = Allele("OCA2", "HERC2", pheno_attribute="eye_color"),
+which triggers the chain of events within Allele that eventually returns an eye color, which we can just save as we call, obviously.
+However, using the *genes in Allele is causing some issues in genotyper and genotype_val_nums, which we are now in the process of working out, although I
+think I may actually be done for the day now. This is for tomorrow Stevie to read, really.
+
+ python3 test.py
+Traceback (most recent call last):
+  File "/home/steviexx/Documents/Logic/test.py", line 4, in <module>
+    trait = GeneticsEngine.Phenotype()
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/steviexx/Documents/Logic/GeneticsEngine.py", line 685, in __init__
+    self.eye_color = Allele("OCA2", "HERC2", pheno_attribute="eye_color")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/steviexx/Documents/Logic/GeneticsEngine.py", line 183, in __init__
+    setattr(self,f"(gene)_geno",self.genotyper(gene))
+                                ^^^^^^^^^^^^^^^^^^^^
+  File "/home/steviexx/Documents/Logic/GeneticsEngine.py", line 590, in genotyper
+    self.genotype = random.choices(['AA', 'Aa', 'aa'], weights=[a,b,c])[0]
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/random.py", line 483, in choices
+    raise ValueError('Total of weights must be greater than zero')
+ValueError: Total of weights must be greater than zero
+
+Things are breaking down in genotyper at the moment, in line 590 (self.genotype = random.choices(['AA', 'Aa', 'aa'], weights=[a,b,c])[0]).
+It is saying ValueError: Total of weights must be greater than zero, and they are, which indicates they aren't being properly grabbed, I think.
+
+Things for tomorrow Stevie.
+
+8/22/2025- We solved those issues by fixing some syntax/punctuation within Allele's __init__!
+
+
+Right now in test.py we are debugging the eye color path using
+
+trait = GeneticsEngine.Phenotype()
+g = GeneticsEngine.Genome()
+
+print(g.eye_color)
+
+It most recently returned --
+steviexx@steviexx-HP-ENVY-TE01-1xxx:~/Documents/Logic$ python3 test.py
+Traceback (most recent call last):
+  File "/home/steviexx/Documents/Logic/test.py", line 4, in <module>
+    trait = GeneticsEngine.Phenotype()
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/steviexx/Documents/Logic/GeneticsEngine.py", line 687, in __init__
+    self.SRY = Allele("SRY", pheno_attribute="sex")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/steviexx/Documents/Logic/GeneticsEngine.py", line 185, in __init__
+    self.checker()
+  File "/home/steviexx/Documents/Logic/GeneticsEngine.py", line 279, in checker
+    self.xy(0,self.sex_set)
+              ^^^^^^^^^^^^
+AttributeError: 'Allele' object has no attribute 'sex_set'
+
+This means that after we run test.py, it is running self.eye_color = Allele("OCA2", "HERC2", pheno_attribute="eye_color")
+from Genome's __init__ and then getting through to the next line of self.SRY = Allele("SRY", pheno_attribute="sex"). I think this means that
+although the program is going to have to get through the full __init__ before it will print the eye color, it in fact is succesfully generating
+an eye color if it's reaching that line! I spent some time running and debugging it before we were able to reach that line which I believe backs this up as
+fact. We did have to comment out variation checking, because it needs rebuilt, but I am positive we can handle that!
+
+
+8/25/25- Life has kept me away for the last few days but here we are.
+
+I was thinking about how to fix variations as I fell asleep last night and I think that's where I'm going to start today.
+
+So far we have set up a variations list before the Allele init and we are checking against that to see if self.gene_variation needs to be ran or not.
+Now it is time to rebuild gene variation since it was hot garbage
+
+We are using FRFG3 as an example for building variation logic. Within heighter, one of FRFG3's heightr variations are grabbed and fed into the average. The variation
+for FRFG3 causes dwarfism. So, unless we want to have to redesign heighter and other attribute setting methods at it's level, I think it is best for the
+variation check to be ran before those setting methods, and have it overwrite normal dictionary values with ones appropriate to the variation. For the example of FRFG3
+specifically, we could actually have it overwrite the height values of every gene in the height average to be lower and truly cause dwarfism vs. a shorter stature.
+Update: It's more of a dwarfism flag that is enabled by fgfr3 variation. We did implement this, but it still needs expanding in order to reflect degrees of dwarfism.
+
+
+Needless to say, every variation will need unique logic.
+
+We built gene_variation_assigner in a temporary manner to for now randomly assign a variation by overwriting a dictionary value under "Variant", and can be used for
+every gene necessary. For frfg3 the nature of the variation dictated that logic be handled within heighter, and so it was. Each variation is going to be a case by case
+basis on how it's handled; i'm not sure there's a super duper clean answer here.
+
+SHOX variation was built and implemented in heighter, FGFR3 variation was moved into it's own method, and we also introduced rudimentary disorder assigning!
+
+Next we started on mapping varitions on TYR; we have added necessary notes for the impacts of said variations in the dictionary.
+We need to include TYR into eyes, but I suspect we need to rewrite how we are handling melanin based attributes entirely as they are all interconnected.
+I'm thinking we need to make a method to assign all base melanin related values in one go and then translate those into attributes from one call as well.
+
+I feel like how we're handling melanin is a mess and refactoring it will be a big improvment and give me the chance to actually implement skin pigmentation
+as I have yet to build that; I've been debating how important skin color really is in a digital entity but if I'm building a digital human, then it needs to exist.
+Maybe it's a comment as to how truly irrelevant it is IRL. But I think i'm getting a bit too sleepy to dive into that tonight; it will surely take forever and
+be akin to pulling teeth.
+
+8/27/25- It seems gene_variation in allele is.. gone? I don't rememeber deletng it, but alas it needs rewritten. I'm fairly sure from my comments I did write it a few days ago.
+Weird.
+
+8/29/25- We are having gene_variation pull a method from the current gene's geno_map entry when appropriate based on gene varitation and the goal is to
+run whatever is method is pulled. I'm not exactly sure how we're going to accomplish that yet, but, I'm sure we will.
+
+
+Let's assume we nix the setattr idea and hard code each variation logic. WE are using tyr as our example gene, so say we code a self.tyr(). How do we read the method from the dictionary entry, and then run the
+hardcoded method that is appropriate?
+
+A switch?
+self.method = geno_map.(self.gene, {}).get("Method", "")
+match self.method:
+    case ...
+    ...
+    ...
+    case ...
+
+In this example, the switch would need to contain each individualized variation logic. This may get unweildy. Is that too large of a switch?
+I guess I could refactor it from there if I build it and hate it. A possibly bloated switch tha functions is better than a non functioning method.
+
+I'm silly. There's no need for the switch to do anything beyond direct traffic.
+
+I'm currently building the tyr method to handle possible variations and I believe this will need to be ran before finalizing melanin in any way as the OCA1A
+variation casues a complete lack of melanin. That means any downstream melanin methods will need to check for OCA1A and handle it appropriately if it's in play.
+
+
+TYR > OCA2 > HERC2 > ASIP > MC1R > KITLG > TYRP1
+
+We've been working our way through refactoring melanin related things and have gotten to hair. Due to some fundamental changes we've made to
+Allele since building hair, hair needs redesigned, but I'm hoping it won't be in too big of a manner. I made the whole melanin range situation a bit less
+messy and a bit more universal.
+
+I was considering pulling the genes out of hair() and giving them each individualized logic but now I'm actually considering the opposite and wondering if we
+should remove the gene args from Allele and only feed in a pheno and have it roll genes contained within pheno methods like hair().
+
+8/30/25- It's been a day so I'm unsure how much i'll actually accomplish, but, i'm here.
+
+
+9/1/2025- Between business and life I haven't worked on this much over the last week, but that's the way of things.
+
+Tonight I was thinking about what I had said in the 8/29/25 entry; I think that only feeding in the pheno into allele is a good idea.
+It reduces how much we call and makes things a bit more simple and to where the logic just trickles down to the needed genes. My biggest
+reservation about this was for genes that need to be accessed in multiple attributes but that is what the completed genes dictionary is for!
+We will appened each gene as it's finished to the dict and have all info available for however many times we need to use it. We will need to make sure that things
+are called in an order which doesn't break anything over cross reliance on genes but we can manage that. The completed genes dict gives us the best of both
+approaches in that we don't need to worry about the aspect of the gene args at all but will still have an individualized set of already completed genes.
+
+
+9/2/2025- We started implementing some of the design changes that we had brainstormed last night. The trait map got moved outside of the class level entirely,
+and the completed genes dict is starting to be implemented at the end of gene logic.
+
+This --
+ def gene_roller(self, gene):
+        gene = gene
+        method = getattr(self,gene, None)
+        if callable(method):
+            self.genes[gene] = method()
+
+
+Along with it's corrosponding code within the init need some work but the ideas are there. Probably where we should start with it whenever we come back
+with a fresh mind.
+
+9/6/25- WE need to feed in the pheno attribute in Allele and have the genes pulled from the dict from within the init and iterated through like that,
+if we want to keep our current design, as methods such as Allele.eyes and Allele.hair utilze self.gene. We could consider removing self.gene from the methods.
+
+9/7/25- The alst few times we've sat down to work I've been sleepy and not really in the right place mentally. I think I see the path forward I was trying to get to
+now, though.
+I think we should remove self.gene and hard code the gene methods within the larger pheno methods. We call Allele with a pheno (Allele(eye_color),
+then checker runs logic based on the pheno input (Allele(eye_color) triggers self.eyes which triggers self.oca2 and self.herc2). This gets rid of any
+need for feeding in genes when Allele is called and simplifies Allele logic by removing the self.gene variable.
+
+Or is self.gene embedded too deeply in our structure to just rip it out?
+
+
+I think we can rip it out.
+
+I finished self.eyes with this new design, free of ever feeding in a gene or using self.gene. Next I'm starting on self.hair,
+and then working my way through by phenos. We will rebuild each to not depend on self.gene, and to roll each needed gene
+the same way self.eyes does. We also need to make sure we are adding lines to append finished genes to the completed genes
+dict as we adjust the gene level methods.
+
+We should also just try to reorganize Allele a bit
+
+
+Where we are now is setting the "Hair" values within the dictionary for each hair involved gene. The average of the 4 hair involved genes needs to corrospond with
+an entry within melanin_dict. Right now with the values we have brainstormed in broswerpad, we are creating impossible averages as we need to rememeber
+we will not be averaging in a "straight line" every time, meaning it will not every time be grabbing only the first entires of each gene or so forth.
+
+I want to keep the format of only pulling from one dictionary for melanin related traits. However, wwe may need to rethink our approach here, possibly needing to
+rework the dictionary values and OCA2 and HERC2's input values. It may be easier to design the index based on hair and make eyes fit instead of the
+other way around as we are currently trying to do.
+
+
+9-10-2025: So far this morning we've only really fixed the melanin_dict values. We simply brute forced it by putting seperate hair and eye entries instead of
+trying to get them to come out to the same averages; it will produce the same finished result with less hair pulling.
+
+I think doing that finished up hair, though!
+
+Heighter is next
+
+9/20/2025- Between the settlement and all of the inventory from VCF and the trip to VCF itself, I haven't been able to be here in a bit because to a degree inventory stuff
+needs to take priority sometimes. I still have listing that *needs* to be done *today* but I'm here trying to carve out at least some time to be here. I need to start dedicating
+more morning time to this, even on eBay dense days.
+
+So it seemed Heighter was next?
+
+Igf2 is an imprinted gene and due to our changes to Allele I need to rethink how we handle imprinting. I am for sure thinking that
+it needs to be handled within the gene methods, at least with static generation. Whenever we actually build inheritance I think
+we will need to move it outside of the methods and perhaps have a list/dict of imprinted genes that run a specialized logic within the inheritance engine.
+
+How do we handle it within the methods? Or do we move away from the idea entirely and just try to implement something that will be similar to the
+inheritence logic within the static agents?
+
+So, we could have in the init a list/dict of genes that will be imprinted. Whenever we call the pheno within allele we can immediately run a check to see if any of that attribute's
+genes are imprinted, and then, run static imprinting logic, which itself will HAVE to vary from inheritence, as this will be basically randomized. This logic should be written
+independently and so that any gene can be ran through it.
+
+So we have a rough version of static imprinting started that still needs expanded but should work well enough. Now we continue on with heighter.
+
+Refactoring heighter has brought us to fgfr3, which has varitaions which need rolled. Have I refactored variations yet?
+
+I'd say no as the existing fgfr3 method has variation logic within it that relies on self.gene, which no longer exists.
+
+We just need to write an objective variation method that will grab the variation result from geno_map and then set a flag to
+either run or not run variation logic within the gene logic. It should be pretty simple but my eyes are heavy and my
+stomach is unwell so I need a bit.
+
+9/21/2025- In implementing variations and working on fgfr3 I've realized I need to back up and change genotyper and geno_val_nums. Each gene method is going to have
+to call genotyper rught away in order to set their dominance, unless I come up with a better design. Of course no matter what we settle on for static agents, this is
+an area that will *have* to change whenever we introduce reproduction.
+
+Genotyper returns a geno, so we will save it for each gene so that we can utilize geno_val_nums properly
+
+We created genotype_val_nums_interface, but do I really need to use it? This is going ot take some thinking to figure out how to really move forward here.
+
+9/25/25- We should consider making genotype_val_nums_interface into a decorator.
+I've build some basic beginning things for Inheritence so far, and added an empty exporter class at the end of GeneticsEngine.
+
+Whenever it comes time, whenever we call Inheritence from main, we can import GeneticsEngine, and then feed GeneticsEngine.Export into the args.
+
+9/27/2025- It's late, so I've just been doing some basic stuff; refreshing myself on some parts of my code, and doing some reorganizing, writing comments, etc. So far nothing
+too major tonight, and I didn't really expect there to be. I will likely be in bed within a few hours.
+
+In review of variator for picking up tomorrow-
+
+Variator is an objective method. It returns a variation based on the options assocaited with a given gene. This means that variator needs to be called from within
+the gene methods themselves, and then the methods need to branch based on what variation is or isn't chosen.
+
+We need to pick back up looking at dwarfism and heighter.
+
+9/28/2025- It seems that OCA2 is missing from geno_map, although I'm certain I remember typing it out. I suppose I must have accidentally deleted it.
+
+Tonight is light work; I've just been going through and adding self.variator to the gene methods. We will still need to add logic beyond that for each gene but will likely not
+touch that until tomorrow.
+
+Using SHOX as an example, we need to ensure that we are adding a "normal" option to the variations list with our current variator logic as if we do not it will always return
+a variation and never the "normal" version of the gene.
+
+We also did some upstream work in main, figuring how to call Inheritence with genomes from exporter. Next with that we need to actually build the logic of exporter.
+
+We can't forget to fix OCA2 missing from geno_map
+
+9/30/2025- Looking over the code this morning I can see that xy needs major work. It relies on many outdated methods and doesn't implement the new variator method.
+But before I can rebuild I have to breakdown what it's doing again as it's been a bit since I built it and I remember as being a real motherfucker of a method.
+
+Pardon my french, if anyone ever reads this.
+
+I also still need to fix the OCA2 situation.
+
+We need to do a sex pheno-level method which triggers translocation logic, x, y, and sry.
+
+Where we left off, we were writing logic for SRY, X and Y
+
+10/1/2025- SRY, OCA2, Sex. Thats all.
+Oh, and SHOX
+
+
+10/6/2025- While I was gone I was thinking about memory a bit and how it should/will function and just to dip my toe back in after being gone for a few days I'm playing around
+with the temporal lobe a bit. I'm thinking memories should collected via a 'form', which collects information and various tags for later storage and assocation. This form could
+perhaps be static, dependant on sensory findings? If something visually stimulating is happening that the agent desires to commit to long term memory, then the visual sensory
+data should represent whatever is happening that's interesting so we could say collect data only on sensory data showing levels over a certain threshold?
+
+Honestly, if we're going to be collecting on partial data (which I do think we should, as that is how human memory tends to behave), then would it not be a bit more simple
+to collect everything and only record what's over the threshold instead of building logic that checks thresholds? Seems easier on the computer too.
+
+Okay, back to where we are with SRY and where we need to go.
+
+Some notes- SRY lives on the Y chromosome. When activated, it serves as a trigger to the other genes which drive masculine development. A key gene in this is SOX9.
+SRY up-expresses SOX9, leading to gonad development. In XX individuals SOX9 can overexpress without SRY and become an intersex condition.
+
+SOX9 inhibits DAX1 on it's own, and also activates FGF9 and SF1.
+SF1 alone is directly antagonized by DAX1, but when partnered with SOX9 are an antagonist against DAX1.
+
+FGF9 is induced by SOX9,
+
+We need to add several genes to the map- SOX9, DAX1,  WNT4/RSP01, FGF9, SF1
+
+DAX1 is the antagonist of SRY/SOX9. When unopposed, it supresses SOX9 activity, and promotes ovarian growth.
+1 copy- normal in XY, balanced testis development
+1 copies in XY- overexpression, leads to DAX1 overriding SOX9 and ovarian/feminized development.
+
+
+WNT4 and RSP01 both promote ovarian pathways and inhibit SOX9.
+
+Note- we have the desire to build an actual genome with genes mapped to the correct chromosomes which is great, but we don't need to
+think about that within Allele- we can export the genes from Allele and assemble them into a templet within Genome
+
+All of the new genes are added to geno_map and x_y has been started. This going to lead to much more realistic and nuanced sex outcomes- because it literally is a spectrum.
+
+10/8/2025-
+We have sry finished and are working on sox9. I am trying to design exactly how we plan to do this.
+
+-It needs to check for self.sry_bool
+-It needs to activate FGF9 and SF1
+-It needs to have a baseline DAX1 inhibit value that is based on genotype, and then multiplied(?) based on interaction with SF1
+
+
+NOTE- WE ARE DOING EVERYTHING ON A 0.0-1.0 SCALE
+
+Pick back up on fgf9, sf1, and SOX9 activation without SRY via TESCO.
+
+10/14/2025- Gotta get back into the swing of things again.
+
+Less thinking, more coding.
+
+10/15/2025-
+
+Today we have shifted gears a bit to look at reproduce.py as how it's going to function is going to determine Allele's end desgin and I make them align perfectly. We've created AlleleInterface
+within GeneticsEngine so that we can intitalize Allele from within Reproduce without having to worry about feeding in phenos from within Reproduce. The next step now that the data is being
+generated is to move it from Genetics Engine to Reproduce. This of course is where exporter is going to come in, I suppose.
+
+I might need more coffee.
+
+We've skipped back over to GeneticsEngine in order to add a return statement to eye_color. If Allele is to play nicely with Reproduce, then it needs to return my finalized phenos,
+not just store them. This will need to be done with each pheno obviously which does take us back to GeneticsEngine to a degree. We will likely need to be designing Allele and Reproduce together
+from here on out.
+
+Right now from within Allele we are going Pheno- Pheno Method- Gene Logics- Pheno Method organizing and translating genetic inputs into exportable phenotype.
+
+What if instead of putting that logic in each triggering method, we build one that is called at the end and does all of the translating and organizing?
+My immediate issue with that is that each pheno gets translated and organized differently Would we just be moving existing code for the sake of gratifying
+conventions then? Is that truly something that we need to do?
+
+
+10/18/2025-
+Late night thoughts- I don't know why exporter is a class. We need to make it into a method. Can we put the method within the init for allele_interface?
+
+We can but we don't need to. I'm just sleepy.
+
+Morning -
+When looking at the Punnet Square logic, I realize that I will need to make sure to be exporting genotypes alongside genes as they are crucial to the punnet logic.
+
+How this is going to look- genotypes will need to be exported from the gene level and handed up and assembled into a genome dict to be handed off to the ReproductionEngine.
+We're using eye_color as our example for figuring all of this out, so we're starting at OCA2.
+We will need to add gene specific genotype variables within Allele's init if we want to do it cleanly, I think?
+Yeah, I like it more than doing local variables exported out.
+
+
+We're within exporter now that we've added the export variables to oca2 and herc2. How exactly do we intend to grab those values?
+We could just hard code it into a dict since they're allele level.
+That really may just be the best answer, at least for now.
+
+From main we call Repro.trigger which triggers self.allele_interface which triggers the AlleleInterface within the
+Genetics Engine and then triggers exporter which will then build the genome dict with the genes and associated genotypes and hand it all
+off to the punnet logic in order to determine inheritence!
+
+If I'm setting the [gene]_geno variable within the init of Allele then there's no need to return them at the end of the gene level.. I can just set them with the
+gene logic and then grab them out.
+
+
+We've updated the genotype variables from OCA2-IGF2. We've also started building the dict within exporter with the actual
+gene names and associated variable.
+
+10/20/2025- This week we are starting to implement some new daily scheduling and thus should hopefully be getting around to daily code work again.
+
+We've gotten export dict built through socs2 so far this morning.
+
+Transistors.
+
+10/21/2025-
+I haven't done a ton so far this morning but I've showed up.
+I'm mostly just playing around in the ReproductionEngine at this point.
+
+We need for Reproduction to trigger AlleleInterface, which then triggers export and exports the genome, and then will be saved in ReproductionEngine and used
+as an argument for the Punnet Logic.
+
+We've also skipped over to Brain.py to do a little bit of work in frontal lobe and leave ourselves a few notes for the future.
+
+
+10/22/25- We need three values (voltages in terms of hardware) fore these CU clusters.
+
+What if we make the base value an average constant for all agents that signifies "life"? As long as the agent is "alive"
+and operating, the value/voltage is sent and allows for the augment to interact with the base and create the emit.
+
+We made a v1 of cognitive units, and now need to start with building the clusters. We need to remember that each cognitive unit class contains 80-120 units, and is essentially
+a minicolumn of neurons. We are aiming to achieve human level neuron density with minimal computing cost.
+
+
+Emit Entropy needs to increase with age and/or lack of self care. It can be recoverable within a certain age limit, to a certain degree.
+The limit which entropy rate becomes non fully recoverable needs to be genetically determined.
+
+10/23/2025-
+Emit entropy will need to be coming into CognitiveUnit(s) as it is a more organism-level value that will effect any and all active clusters.
+
+
+So we want clusters to be devoted to certain cognitive/processing tasks. Within the clusters the amount of CU's devoted to a
+given stimuli should be dynamic and depend on the individual's preferences. I'm not sure that genetics really need to play a role in this value.
+
+Skipping back to the GeneticsEngine- I don't think we want to return values at the end of pheno methods. I think it's best to save and extract later.
+
+Back to some abstract designing of the CU clusters-
+
+Thr clusters as we have said already will have devoted tasks. THis means that certain stimuli, actually likely most, will be triggering multiple clusters at once, but still only what
+is needed. This means that the clusters involved will need to have an exchange of values of some sort, and they will need to influence all the other variables involved in said exchange.
+
+A "roadmap" of paths across the network can be built by associated stimuli with spikes, responses and paths so that often repeated tasks can be traversed, activated and calculated as quickly
+as possible.
+
+
+We need to include a signal noise value as well, mathed into the base value?
+It will need both live and genetic factors
+
+10/24/2025-
+
+So far this morning I've fixed exporting and added export_dict statements to OCA2- SOCS2.
+
+I think we might try to shift gears to Brain.py as I'm having a bit of trouble finding my rhythm in genetics. Tis life; I'm a bit sleepy.
+More coffee can't hurt.
+
+
+A human brain has approx 86 billion neurons, 3.4 billion of which are in the frontal lobe typically.
+The primary motor cortex controls voluntary movement
+
+10/26/2025-
+
+Homeostasis is going to need to be boiled down into distinct, immutably important variables which are quantified and put into an equation that should always result the same as long as
+the organism is in a constant state of homeostasis. This means there will need to be constant expected variables within the equation, drift being tracked for self regulation, modifiers within
+the equation that can help the organism maintain homeostasis while addressing an issue within reason (and likely genetically determined what "within" reason is), and a termination of operations
+after a complete loss of homeostasis.
+
+We can't achieve homeostasis without metabolism. Metabolism is a chemical reaction within the body which turns food and drink into energy.
+I'm sleepy so I can probably only get so far here, but I'm piecing together that for a metabolism we need to have a process and buffer rate for
+approving, allocating, and routing CPU's- this can also tie into spike computing designs.
+
+Whenever a given input comes into a router within the net, it will need to automatically "apply" for processing-basically asking the router
+to allocate the necessary CU's and activate the required parts of the net in order for the agent to process the input.
+
+There should be a number of routers which run on spike principals; that is, input within certain size ranges activate
+a corresponding amount of routers which will in turn work together to route the logic as efficiently as possible.
+Processing and buffers-
+
+Processing speed should refer to the literal speed of a given router; how much data can be routed in a given time period.
+Buffers should be a sort of mandatory waiting period for a given router; the router waits for an amount of time
+equal to the buffer before beginning to route whatever it is trying to route.
+These variables are where metabolism should be expressed.
+
+If input is to ever queue it could be fed into routers efficiently using an algorithm accounting for the current input
+rate, active buffers, closeness to needing to expand the amount of active routers, and the buffer variable for each router.
+
+10/27/2025- We need to be thinking of different homeostatic factors. While we can build them in just for that sake
+I'd rather find factors already existing within the base design.
+
+Should we move the router array to the class level and make the central and other routers methods?
+
+We indeed made it a class
+
+The input going into the neural net needs to be numerically encoded- that is, the values used to represent a given
+input should map to the neural net, so that the router can know where to route things to based on the input itself.
+We will need to at some point build some sort of import parser which takes real time input, breaks it into encodable
+chunks, and then encodes it to be sent off for routing.
+
+After processing, output will be decoded into actions and/or speech and more!
+
+10/28/2025-
+
+We're going to need an endec for the I/O of the neural net. How does one design an endec, exactly?
+
+
+256 Bit input size- 32 bytes, 16, sub-bytes, 8 bit pairs
+
+Should we make it bigger for more nuanced relational tags?
+
+
+Relational tag database should be dynamic?
+
+We also worked on the Punnet logic on this day.
+
+10/29/2025-
+
+Thinking more on input structure-
+
+We should push the input size to as large as is effeciently possible for the sake of nuance.
+We need a system that breaks the input down into sets and subsets which both give cognitive directions.
+Tags should possibly even be broken down into 2 digits. Frequently used tags will be stored in the
+organism's memory.
+Every processed tag should be held in memory for a "cycle", and if it is not weighted with some
+sort of importance from the organism or repeated then dropped from memory. Those that are either
+weighted of repeated should advance on to longer term memory.
+First Level - Every 128 bits - 0 - 18,446,744,073,709,551,616
+    This will be the level for larger connotation, big picture, generalized input and memory processing
+        -Ambient Light
+        -Time
+        -Physical Location
+        -Generalized Emotional Connotation
+| = Second Level- Every 64 bits - 0 - 4,294,967,295
+    Here the input will be broken down into basics- Generalized Emotions, the connotation of emotions preceding and following the input
+/ = Third Level - Every 32 bits - 0-65,535
+    This level will break down emotions more granularly and associate them with existing emotional memories
+-- = Fourth Level - Every 16 bits - 0-256
+
+- = Fifth Level - Every 8 bits - 0-15
+_ = Sixth Level- Every 4 bits - 0-3
+. = Seventh Level - Every 2 bits
+
+512 Bits-
+First 256 Bits- Emotional
+01.01_.01.01_-.01.01_.01.01_--.01.01_.01.01_-.01.01_.01.01_/.01.01_.01.01_-.01.01_.01.01_--.01.01_.01.01_-.01.01_.01.01_|01.01_.01.01_-.01.01_.01.01_--.01.01_.01.01_-.01.01_.01.01_/.01.01_.01.01_-.01.01_.01.01_--.01.01_.01.01_-.01.01_.01.01_
+01.01_.01.01_-.01.01_.01.01_--.01.01_.01.01_-.01.01_.01.01_/.01.01_.01.01_-.01.01_.01.01_--.01.01_.01.01_-.01.01_.01.01_|01.01_.01.01_-.01.01_.01.01_--.01.01_.01.01_-.01.01_.01.01_/.01.01_.01.01_-.01.01_.01.01_--.01.01_.01.01_-.01.01_.01.01_
+Second 256 Bits- Physical
+First 16 Digits (01 - "--"):
+    Health:
+        01: General Overall
+       .01: Available Energy
+      _.01: Entropy Rate
+      .01_: Age
+      -.01: Disabilities
+     .01_.: Congenital Disorders
+       01.: Generalized Mental State
+       01_: To Come
+Next 8 digits: ("--.01" - "-"):
+    Temperature:
+        System:
+            .01: Temperature
+            .01_: Scale
+        Ambient:
+            .01.: Temp
+            01_ : Scale
+
+
+
+
+01.01_.01.01_-.01.01_.01.01_--.01.01_.01.01_-.01.01_.01.01_/.01.01_.01.01_-.01.01_.01.01_--.01.01_.01.01_-.01.01_.01.01_|01.01_.01.01_-.01.01_.01.01_--.01.01_.01.01_-.01.01_.01.01_/.01.01_.01.01_-.01.01_.01.01_--.01.01_.01.01_-.01.01_.01.01_
+
+01.01_.01.01_-.01.01_.01.01_--.01.01_.01.01_-.01.01_.01.01_/.01.01_.01.01_-.01.01_.01.01_--.01.01_.01.01_-.01.01_.01.01_|01.01_.01.01_-.01.01_.01.01_--.01.01_.01.01_-.01.01_.01.01_/.01.01_.01.01_-.01.01_.01.01_--.01.01_.01.01_-.01.01_.01.01_
+
+8421
+0000
+
+10/30/2025-
+Humans store, sort and recall memories through association. That is the intended purpose of the tag system we are trying to develop; to be able to store and associate memory in a human
+fashion through compressed data.
+
+Let's ignore yesterday's organization.
+
+The entire input block is compromised of 512 bits.
+The first 256 are for Emotional and Mental Connotations.
+The later 256 are for Physical Connotations.
+
+Within Emotional:
+    The first 128: General Emotional Connotations
+        -
+    The second 128: General Mental State at time of receving stimuli
+Within Physical:
+    The first 128: General Physical Environment
+        The first 64:
+            - Sounds
+            - Sights
+            - Luminance
+            - Operating Temperature (8 bits)
+                - System Temp
+                - Ambient Temp
+            - Health (16 bits)
+                - Current overall health/homeostasis quality
+                - Entropy Rate?
+                - Available energy
+                - Disabilities
+                - Congenital Disorders
+                - Age
+                - Generalized Mental State
+                -
+
+We've gone back and bitmapped Health and Temp but both disabilites and congential disorders alone are far too small.
+They will both need to be allocated at least 8 bits each, which means we need to at least double the size of Health.
+
+11/01/2025-
+
+Whenever we pick back up in the Genetics Engine, we need to start with working our way through hair_color first, and then move through the pheno list.
+As far as the endec goes, we are still designing the bit tag system, assuming it will work at all and we won't need to try something else.
+
+I'm looking through hair_color and it's really pretty close to being good, I think, and that all it really needs now is
+some of the genes need their genotype_val_nums calls fixed. No biggie at all!
+
+So, that bring us to Height, and to Heighter.
+
+IGF1 is currently missing imprinting logic within the gene level itself.
+We also need to reconsider self.imprinter even for a new temporary design as
+the current one is a big on/off switch for every possibly imprinted gene
+
+11/03/2025-
+
+Imprinting needs to be determined by the parent it is inherited from. IRL each imprinted gene is marked with a DNA marker which parent it is coming from;
+we need to mirror this. I think the best way to do something like that would be within genotype_val_nums, or somewhere similar.
+Inherited agents will need to carry a marker from the extracted parent genomes as to which parent a given imprinted gene is coming from.
+Statically generated can be either random, or if they are in a use case where generative parameters are passed, determined by that.
+
+How do we draw that distinction in my MVP model? *Do* we? This agent is meant to end as a full showcase, and if I fully document the design of the variations in the statically born
+agents it won't be hard to implement them later in a separate version.
+
+My issue with including both static and reproductive generation in the MVP model is that they will often not be used together in future IRL deployment;
+that is, it may even be important depending on use case for static agents to not even include the code for reproductive generation.
+
+For now for now we can build two imprint methods, the first static and the second reproductive, just so that we can flesh out the rest of the imprinting logic with
+logic in the frontend of the method to help, and then make it a truly reproductive imprint.
+
+I fixed imprinting and implemented some basic imprint design in IGF2. As it says in the comments within the gene logic itself, we need to double check
+as to whether that gene is maternally or paternally imprinted.
+
+11/04/2025-
+
+We need to include IGF2R as a counter balance to IGF2.
+
+We've added IGF2R and it's variants into the geno_map and started building the actual method.
+
+I think i'm going to go for a bike ride soon.
+
+11/06/2025-
+
+We added a match to igf2 in order for it to handle igf2r production.
+The next step here is to have igf2r production to mirror igf2 production after variation logic is ran.
+
+I think the path forward with the Cognitive Network design is instead of trying to immediately allocate 86 billion, we structure the clsuters in approximate densities and
+then scale them larger from there.
+As far as the endec goes, we need to finish assigning the binary tags.
+
+11/07/2025-
+
+We've messed around with igf_ii and igf_iir a bit tonight, nothing heavy so far.
+We also messed around the network a bit with banks and clusters
+
+11/09/2025-
+
+So far this morning I've taken the bank method I wrote and spun up a few banks in the Network's init.
+I need to implement neuroplasticity or elasticity; that is, the amount of Units in a given assigned bank needs to be dynamic
+over time based on the cognition of the individual. I haven't worked this out entirely yet but I don't think it'll be too hard.
+
+We need to acquire a whiteboard so I can finish the binary tag system; these notes are not a good environment for me to work on it
+daily in and I feel like a physical whiteboard will fit my flow nicely.
+
+In the GeneticsEngine, we need to get back to doing the igf2/igf2r dance, and then go from there. As we finish our physical phenotypes
+we need to be considering the mental/cognitive phenotypes and how to include the genetics behind those outcomes and how to tie them into
+the Brain file.
+
+Back to the elasticity-we do it by altering both the amount of clusters within a given bank and the amount of CUs within a cluster.
+
+From the encoding stage the data will go to the Thalamus which will route it to the Network (Cerebrum) appropriately.
+
+The Thalamus is going to need to hold a smaller memory network of routing related binary tags. It can follow the same structure
+as the neural net at large, but be contained within the Thalamus class.
+
+Or should we have the overall cognitive network be an abstraction for the amalgamation of all of the smaller networks across the brain instead of
+an objective, separate network?
+
+For example, instead of their being a large network within the cerebrum which relies on data that's already been processed by a seperate network
+sandboxed within the Thalamus, when the encoded data reaches the Thalamus, do we have it simply call a portion of an abstracted over-arcing network that's
+spread across the brain?
+
+I need to research which option is more *human*
+
+I think we should actually go ahead and ditch the sandboxed networks idea. I think it'll be more biologically accurate.
+
+I've added a line initiating the active network within the brain's init, so we can build a clearer picture of bottom structure before we move forward.
+
+We're going to take the cog_tag factor at least out of the banks and clusters and build an interface to feed those in while the network
+idles in the background.
+
+Actually, make that all of the args
+
+So the banks will be spun up but empty on in cluster_size = cluster_size
+unit_size = unit_size, to the degree that sizes will not be known. As a data input comes in through the thalamus and is routed, it will come along with
+informational tags that will dictate cog_tags, cluster_size, and unit_size.
+We can cache these or commit them to a shortened-long term memory and have them weighted with reuse and be commited permanently at a certain weight threshold or be dropped
+if it doesn't achieve a threshold over a given amount of time.
+
+11/10/2025-
+
+I forgot to log yesterday so this is being added retroactively.
+
+I basically just started working on the network interface.
+I need to figure how we plan to start disecting the binary input within the thalamus.
+
+11/11/2025-
+
+In a totally separate file I'm playing with binary literals and trying to dip my toe into going forward with building the endec.
+Doing one to one conversion is easy, but I need to figure out how to take an input of varying size and map it to my 256 bit binary map.
+We should start with simple numeric and text inputs as those will be the basis for later sensory inputs, with numeric being our first priority.
+
+I've so far made a simple system that takes an input, gives the byte size, gives the input dividend, and the binary literal.
+It's super simple compared to what it needs to be, but it's a start.
+
+We've added type() in order to determine the data type of the input.
+
+When we get back to the endec's input interface, we need to get back to work on the match statement.
+We need to cleanly implement checking the input's type and then routing through the match accordingly.
+From there we will need to figure out how we are going to map input to the binary map. We have an input dividend (input_size / 512), and
+I am thinking that is the way forward, but I have yet to figure out exactly what comes next.
+
+11/12/2025-
+
+Touching back on neuroplasticity; the density of the clusters needs to be tied to repeated use. In IRL this is accomplished not just by adding more and more neurons to
+a given cluster with reuse but by increasing connections between neurons within the cluster. We need to come up with a good way of abstracting this within the code.
+
+11/13/2025-
+
+The encoding portion of the endec is in an MVP state! Right now it takes the input, gets the byte size, the dividend, and then gives the binary converstion.
+
+
+
+11/16/2025-
+
+We're playing around in endec a bit and realized that our venv isnt active so we're trying to solve that tonight.
+If I dont get back to what I was doing before I realized that; we were trying to install keyboard so we can watch for an esc press on the endec's front end
+
+Instead of keyboard we'll build raw input or use curses
+
+11/17/2025-
+
+We've been implementing the raw input into the endec today, as a for now measure. It's currently..40% functional, but we're on the way.
+
+We had a simple version looping and escaping cleanly but then we built some class structure and now it's a little broken again but that's
+how progress works! I think it's just a matter of rearranging it from here, anyway.
+
+
+Future CUs should be hybrid Python/NASM
+
+11/18/2025-
+
+The endec front end is handling things somewhat correctly; it runs the loop fine and collects input fine but is only escaping from within the input field.
+We need it to escape at any point.
+
+
+We swapped bin() out for format() in the endec
+We are having issues escaping still, and with read_key interrupting the flow.
+
+It still interupts it but we put it between sessions so that it feels smoother, for now.
+It's a band aid.
+Also I'm still getting issues escaping.
+
+11/22/2025-
+
+I've been too consumed by being in the hospital with my mom to do any work since my last entry.
+
+I am struggling to keep my eyes open now but I need to record somethings, even in utmost basic form.
+We need to add a weight multplier to anything tagged with famlial/platonic/romantic love/connections to mirror how work.
+We saw in our mom as her brain was filled with CO2 that the only pathways still reliabily working were her most worn and familiar ones;
+the ones that connected her to her loved ones. Even as she lost her senses of time and self she held on to the love she holds for her loved ones.
+This is the nature of the human brain and large part of what makes us human. I would like to impart this gift as well.
+
+Secondly- in a tokenized form; the medical assistant agent.
+
+11/25/2025-
+
+Today is the first time I'm really sitting down at the IDE since my mom was hospitalized. I miss it terribly. But alas, this is not
+necessarily a personal journal.. although as this is a deeply personal project, it may get a bit messy at times.
+
+Being with my mom showed me how badly medical tech is struggling to fulfill it's intended roles and how it's bottle necking care,
+to the determent of those receiving it. I think we can help, eventually. A system of specialized agents assisting professionals and handling calls to servers
+efficiently behind the scenes.
+
+
+NeuroBinary is still not escaping correctly, so there's somewhere to start at.
+
+Now NeuroBinary is escaping, but only from the input field. We will also want to see if we can get around the key press requirement for read_key()
+
+I should make dangerous states/mentalities disadvantageous
+
+11/26/2025-
+
+We added the skeleton for DAX1. There are some notes explaining what stuff needs to do within the actual code base, but,
+
+if SOX9 >= x, it antagonizes it (DAX1) in proportion to expression
+if SOX9_level >= threshold:
+    DAX1_inhibition = proportional_decrease(SOX9_level)
+else:
+    DAX1 remains active
+
+DAX1_effective_strength = max(DAX1 - k * SOX9, 0)
+
+if DAX1_effective_strength == 0:
+    TestisPathway = ON
+else:
+    OvaryPathway = dominant
+
+SOX9_effectiveness = SOX9_amount * SF1_effectiveness
+
+SF1_effectiveness = SF1_amount – DAX1_inhibition
+
+SOX9_raw      = SOX9 created (from SRY)
+DAX1_brake    = inhibitory weight
+SF1_base      = normal SF1 expression
+
+SF1_effective = max(SF1_base - DAX1_brake, 0)
+
+SOX9_effective = SOX9_raw * SF1_effective
+
+if SOX9_effective >= threshold:
+     TestisPathway = ON
+else:
+     OvaryPathway = ON
+
+
+SOX9 amount determination-
+SOX9 = baseline
+      + (SRY * SF1)                           # initial pulse
+      + feedback_gain * (SOX9 * FGF9)          # auto-amplification loop
+      - ovarian_inhibition                     # WNT4/RSPO1/FOXL2
+
+SF1_effective = SF1 - DAX1
+
+SOX9 = baseline + (SRY * SF1_effective) + amplified_feedback - ovarian_block
+SOX9 Threshold-
+if SOX9 >= threshold:
+    testis_pathway = ON
+else:
+    ovary_pathway = ON
+⭐ In summary: How is SOX9 amount determined?
+It’s determined by:
+
+Baseline expression
+
+SRY-driven activation with SF1
+
+Positive feedback loops (SOX9 + FGF9)
+
+Antagonism by the ovarian signals
+
+DAX1 reducing SF1 collaboration
+
+SOX9 isn’t just “turned on.”
+It’s built up through a dynamic competition between pathways.
+
+
+We started a dict for the genomic enhancers and added a few that are essential for SOX9. There are notes corrosponding to each dict entry in the codebase for now.
+Whenever we come back to the genetics this is where we need to pick back up at.
+
+As far as the endec goes we are working on the read_key keypress and such.
+I haven't touched ReproductionEngine in a minute, it may be worth doing so.
+We could start structuring the Neural Net a bit more within Brain.
+
+11/28/2025-
+
+I started a static generator mostly so that I can get an increasingly clearer picture of structure and logic. Although inheritance won't be a thing with
+statically generated agents, they'll still be born from freshly rolled genetic profiles.
+
+Neurogenesis Research - https://qbi.uq.edu.au/brain-basics/brain-physiology/what-neurogenesis
+
+Once generation is initiated be it reproductively or statically it will trigger the primary round of neurogenesis within Brain. It will be given the needed
+genetic info from the profiles exported from allele to the generation method being used and generate the values for the neural net and other brain facets and bring it
+all online.
+
+Neurogenesis will parallel human neurogenesis at least to as much of a degree as I can. Different banks within the neural net will use
+use case specific neurons. Generated Neural Stem cells will within neurogenesis, become the needed cells for the parameters set forth by the genetic profile.
+
+I've also added a few cognitive related genes to the geno_map with comments containing brief explanations of what they do. There are more to be added after I
+understand them a bit better, like the SHANK family of genes. Once we get all of the cognitively nessecary genes added we can start builing out logic to define parameters to hand
+over to the generators and brain for neurogenesis.
+
+11/29/2025-
+
+Instead of one be all end all bitfield in the endec, we should use specialized bitfields. This will of course imply the use of a template with probably
+some static and some dynamic fields.
+
+Most of today's work was conceptual, and a lot of it is still in my head, but i'mm too sleepy to get it out today. But I can in the future
+
+The genetic profle handed off to the brain for neurogenesis should by default within all agents contain the various bitfield templates. Without them cognition will not be possible.
+
+12/1/2025-
+
+I've added a few more genes to geno_map, which will be neurological factors and play into the genetic profile that gets handed over.
+
+In humans dopamine brings the feeling of the expectation of a desired outcome; that is, is more so the motivation chemical than the pleasure chemical.
+
+For specialized agents, we will use a positive reinforcement loop that both motivates the agent to preform the work while
+also making them better at it. For the the medical architecture that we've been thinking about since our time in the hospital with my mom-
+
+Agents will be generated in pools, and allowed to come online and mature. They will be taught basic medical knowledge for entering the field. They will also
+undergo rigorous personality testing to weed out any potentially dangerous agent personalities. Dangerous agents will be diverted ethically. From there they will be given more personality testing to find a specialization which fits
+their personality. From there they will receive more specialized education, testing, and then simulation situaions, then a situation which the agent believes to be live but is a simulation
+before real world deployment.
+
+When an agent preforms it's work, it will receive increased cognitive rewards within the CUs, which will over time increase overall cognitive performance. This means that as the agent
+does it's work and does it well, it will become better at it's job, enabling it to get higher rewards more predictably and with more overall ease the more often it does well. This is
+a positive reinforcement loop. Reward weighting will follow an asymptotic curve to prevent runaway reinforcement, ensuring stable growth rather than uncontrolled escalation.
+
+Dopamine is the key to this. Dopamine production will be increased with good on the job preformance which will cascade and increase overall cognitive abilities.
+
+We will need to construct a mesolimbic pathway from CUs which will calculate dopamine rewards
+
+12/2/2025-
+
+We need to add some sort of zygote or something similar that's generated without genetic parameters when the genetic engine is called,
+and then the genetic logic is ran and parameters are generated and applied.
+
+We started a zygote generator class at the bottom of the genetics engine. It will need to take the genomes from each parents and combine them in order to create it's own
+genetic profile and finish the development into a full agent.
+
+The addition of the zygote step into the GeneticsEngine dictates we again change a bit of it's core function, but that's okay. As it is, Allele is called multiple times, for each
+pheno. The results are saved into a cohesive genetic profile and exported.
+
+The data from the gametes will be involved in pheno determination. That means that they need to be handled before we start running phenos if we want to keep the current structure and just
+amend it.
+
+Basically I feel like my options here are to store the gamete profiles in somewhere like maybe the Allele Interface and have them there to be referenced or to move the pheno loop and list
+inside of Allele and feed in gametes as arguments. As I type this I think that the latter option is likely the superior option.
+
+OR we can make a gamete interface which has logic for both static generation and inheritence that exports gametes for the rest of the genetics engine to work with.
+I think that this may be the way.
+
+I've created the beginnings of the gamete interface. I also think that we should be considering doing away with the separate ReproductionEngine as it is and
+incorporating punnet logic within the Gamete Interface. If we employ a reproductive engine in the future, it should be for when two mature agents decide to reproduce.
+
+We moved the punnet logic over to within the gamete interface and gave it it's own method that's called from within the method_match case for reproductive generation with
+gamete_one and gamete_two being fed in as args. The punnet logic itself needs cleaned up and specialized, but it's set up and ready for refactoring.
+
+12/4/2025-
+
+We did just a little bit of work in punnet today and added a gene_name to the logic. We should work on building a loop within the init of the gamete interface so that
+it can run the punnet logic for each gene in the gametes with the gametes supplying the two sets of genotype data for the punnet logic.
+
+If we are just feeding in the entire dict entry from geno_map as the arg when punnet is called then we can extract the gene name
+from within the entry instead of needing it as an arg.
+The genotypes from the gametes will still need to be fed in as args, at least from as far as I can tell at this moment.
+
+I did a bit more work in the gamete interface, and left some comments about the method_match logic:
+# Static Generation will still end up calling punnet but instead of having imported parents genomes to work from,
+                # the base parental genetic information will be randomly generated, or at least within certain healthy thresholds,
+                # just in that we wouldn't want anything incapable of maintaining homeostasis to be generated.
+
+
+Since not every gene will need to undergo the punnet process we will eventually need to make a list of punnet genes for it to loop through.
+
+
+Parts of speech identity- in our old encryption algo, we used hard coded lists of vowels and consonants so the program could count them in each word.
+As a very crude starting point, if nothing else, we could hard code lists of parts of speech to start an agent out with and then allow them to add to it and build their vocab.
+They could be as simple as something like a .txt or .json file that won't take up much space on the drive or bog down the code by being inside of it.
+
+However, it does raise the question, should we do that at all, or allow the agents to learn language organically?
+
+12/5/2025-
+
+Whenever the input in the endec is a string vs a char, we will ned to include some sort of start and stop bit implementiation so
+that the agent/network knows to treat all of the chars contained within the set as a string and not a list of individual chars.
+
+12/6/2025-
+
+We started a poc.py which prompted me to look at the way data is being handled with neuro binary and decided it best to move neurobinary into the brain file.
+For now the seperate neurobunary file still exists for testing purpsoses but it's as of now permanent home is in Brain.py.
+
+The test brain runs :')
+
+12/8/2025-
+
+We've updated the hippocampus in the test brain to cleanly hand off string_binary to the frontal lobe and save it as a variable there.
+From there the data will be handed to the network for processing.
+We implemented some CU logic within the test_brain and started building the minicolumn method.
+
+12/9/2025-
+(Added on the 11th) I forgot to journal as I worked, but I only messed with the minicolumn args anyways.
+
+12/11/2025-
+
+We need for the encoder to handoff to the frontal lobe without terminating. Right now it runs until it terminates,
+and as poc.py is written the handoff will not happen as the encoder is running. We need to make sure that the hand off happens
+while the encoder is running.
+
+I bypassed the read_key stuff in the encoder temporarily so we can simplify cleanly orchestrtating the handoff to the frontal lobe
+first and then reintroduce more complexity after. Right now I'm appending the values to be handed off to a dict and that all classes have access to.
+The encoded input is being stored cleanly, and I have yet to test if it's being accessed cleanly from frontal lobe.
+
+We've accessed the frontal lobe form within the encoder, for now. When we tried running it we get a key error on front.debug, telling me i'm on the correct
+path, but alas I need to get out to the hospital to visit my mother soon.
+
+12/12/2025
+
+In order to finish a POC, we need to set some goals.
+
+This will be a bare bones POC. I think that we should aim to have a net initialize with a small set of genetic variables that will demonstrate the GeneticsEngine. These variables will define
+the parameters by which the net constructs it's response to the input. Bonus points if we can include an example of reproduction.
+
+The most simple place to start would be a purely numeric stimuli and response. We give it a number, and if the number falls within x range one response is given, and
+if the number falls within y range another is given. This is represented by a 0 or a 1. There will be corresponding dicts of 0 responses and 1 responses that will have IDX numbers matching
+genetic parameters. If an answer within a dict is more sassy, and a more sassy personality value is dominant and relevant within the answer choice, the genetic parameter will match the IDX,
+and the response will be chosen and given. This is not as in depth as the actual deployment will be, but I think it will serve well to prove my concepts.
+
+We are starting the design off with 10 possible genes. This could be expanded or reduced later based on what we find to be the best option.
+Since we are drawing a division between 0 value responses and 1 value responses, we can divide the genetically linked reactions in half. This implies
+that each half should be dedicated to either positive or negative reactions, and we should try and design a simplified way to determine that genetically as well,
+perhaps through averaging values associated with multiple genes? We could divide into thirds in order to represent a neutral response as well, and if we
+do so we should adjust the amount of test genes being used to be easily divisible into thirds.
+
+We've finally cleanly orchestrated the handoff from the hippocampus to the frontal lobe. From here we can specialize the pipeline for the POC and work
+on processing the data after it "enters" the frontal lobe.
+
+We also built the test processing logic within the test brain for taking the input and assigning it to a 0 or 1 range. Next we will need to populate the response banks,
+and then buold the logic for choosing a response from within the chosen bank based on genetic parameters.
+
+Should we think of a way to decide the binary_idx based on genetics? Right now it is "if input is within x range, binary_idx = 0, if input is
+within y range, binary_idx = 1", but we could take it father and have if range x corresponds to 0 or 1 be based on genetics.
+
+12/16/2025-
+
+I've been gone due to taking days off and life unexpectedly getting in the way. This week will just be like that in general, but that's okay.
+I'll still show up as much as I can.
+
+So, I want to continue to focus on the POC. The handoff is being executed successfully, what's next?
+
+For numbers-
+
+If the ascii values of the numbers being handed off are in the range of 48-52, they should be
+assigned to binary_idx 0. Range 53-57 should be binary_idx 1. This can be done by averaging the input ascii
+values. The average should always fall within the ranges.
+
+We should structure the handoff dict a bit more so we can pull specific values and types out.
+Once we get the decimal values of the ascii input, they should be averaged, and then routed based on
+that average.
+
+The endec needs to loop through each input char, and assign each to it's own dict value under the store key.
+
+We've sort of implemented this, but it's throwing an error if I enter more than ~9 characters. But it's
+still a step forward!
+
+12/20/2024 & 12/21/2025-
+
+Both work and life have been crazy. The reselling side of the business has been keeping me away as it's been
+demanding greedy amounts of my time, but it is a necessary evil, and aside from that I am at the hospital
+with my mother, daily. Tomorrow she is having her leg amputated, and I don't foresee any work of any kind being
+done, so here I am on Sunday, trying to fit in a full day of work. I thought I'd poke around in here a bit
+while I drink my morning coffee.
+
+Yesterday I did play around with adding some values into the handoff dict, but I didn't journal anything
+and it really wasn't too serious. I truly miss working on this project when life keeps me away from it, and
+I just wanted to spend some time here today, even if it's literally only journaling.
+
+But we'll see if I can squeeze out even just a few lines of code, too.
+
+I should add, we haven't been just not programming, last night I was working on Flask stuff! I just haven't
+been in here for a bit.
+
+I did write some code to implement the Input Type handoff! Now I have to get off of my computer and
+go face this day.
+
+12/26/2025-
+
+After Christmas and a broken OS, I'm back!
+
+As it often is with myself in regards to these things, I am here merely to be here tonight (at least),
+with not a lot of real pressure attached. I plan for next week to begin meandering back towards life/work
+as normal post holiday season. We'll really know we're back with the first real inventory trip of 2026!
+
+But anyway, I digress.
+
+We isolated the encoding logic and simple processing logic copy pasted from the main project and were able to
+take an input, translate it to ascii, and then assign the binary_idx based on the ascii values cleanly!
+
+12/27/2025-
+
+Right now in tester, second process is grabbing the keys to put in the avg set and not the actual
+numbers, or chars from string_decimal_list. We need to make sure we are putting the correct input in to be
+averaged!
+
+We discovered this from
+
+ Traceback (most recent call last):
+  File "/home/steviexx/tester.py", line 38, in <module>
+    Frontal().second_process()
+  File "/home/steviexx/tester.py", line 22, in second_process
+    int(val)
+ValueError: invalid literal for int() with base 10: 'Value Amount'
+
+We've gotten tester a bit more up to standards now. It is now actually appending to string_decimal_list
+correctly, and also actually appending string_decimal_list to the shared memory correctly, and then doing
+the basic processing. Next is to introduce the basic genetics!
+
+Now here's a new logic bug: in process, the binary_idx is being overwritten. I'd like to keep it specific
+to each value. I think this means we'll need to dabble in the shared memory some more.
+
+12/29/2025-
+
+It's late and I've been working on coding the website but wanted to come here and at least do something before
+bed.
+I was able to add logic adding the vals and respective binary idx's to handoff!
+
+There's a small bug with handoff[f'Stored Value {value_counter}']['Binary Idx'] = self.binary_idx,
+but we'll figure that out tomorrow!
+
+I'm sleepy
+
+12/30/2025-
+
+I've made a few smol changes today, still all sandboxed within tester.py (as we likely will be for awhile).
+I changed the val in value counter loop to treat value_counter as a range so it can actually be iterated
+through, and added a line converting self.binary_idx to a char for data flow purposes.
+
+I have a lot of ebay work to do today and have already done this and worked on the web site this morning,
+so if I am back to code, it won't be until later.
+
+We are currently getting a Key Error fpr 'Stored Value 0'; that's probably where we should start whenever it
+is that we make it back.
+
+12/31/2025-
+
+The key error I was seeing yesterday was being caused by the value_counter starting at 1 instead of zero,
+so I fixed that this morning. Now we're onto the next error!
+
+We had to move the value_counter outside of the loop and smooth out appending the binary idx to handoff
+
+I'm still having an issue with cleanly appending the individual Binary Idx's to the
+handoff. I'm able to print the binary idx following the if statements within the for loop,
+so I know it's being assigned correctly up until then, which leads me to believe the issue is
+in the next line, "handoff.setdefault(key, {})['Binary Idx'] = chr(self.binary_idx)"
+
+I'm considering redesigning the binary idx handling as a whole and moving away from updating the static
+self.binary_idx with each roll and storing it to something else, maybe a shared dict similar to handoff,
+but I'm unsure yet.
+
+1/7/2026-
+
+Welcome to the new year!
+
+Between life and ebay I've been kept away from here, but I'm hoping to be back with renewed vigor for the entirety
+of the year. I'm stating now, plainly, that my goal with this project is to have some sort of interactive
+POC finished by the year's end.
+
+So we're back in the tester encoder for the POC. I have changed the binary idx memory to be a dict similar to
+the handoff dict, and got the functioning at least a bit better than it was, but it's still not perfect.
+
+My latest result was -
+Input: 09
+First Process Print: 48
+Binaries: {'Values': {'Value 48': 0}}
+First Process Print: 57
+Binaries: {'Values': {'Value 48': 0}}
+Second Process Print: 48
+Second Process Print: 57
+String Decimal List: [48, 57]
+First Process Print: 48
+Binaries: {'Values': {'Value 48': 0}}
+First Process Print: 57
+Binaries: {'Values': {'Value 48': 0}}
+
+
+Which shows us that it is going through the entire motion successfully. but it's doing the first value
+over and over instead of going on to the next one. That gives me a clean place to start from now though!
+
+We redesigned handoff a bit and added the binaries into it, seperate from 'store', as is the same for values.
+We've gotten to this result today -
+Input: 09
+()
+First Process Print: 48
+final: {'binary idx 48': 0}
+First Process Print: 57
+final: {'binary idx 48': 0}
+String Decimal List: ()
+First Process Print: 48
+final: {'binary idx 48': 0}
+First Process Print: 57
+final: {'binary idx 48': 0}
+
+Which, while still not being our desired result, is much closer. Notice it is now successfully moving onto
+the second decimal value instead of doing the first one over and over, but it still is recording
+an incorrect binary idx for the second value. I'm not yet sure as to why, but during my next session I intend to
+find out and hopefully solve the issue.
+
+1/8/2026-
+
+After several days of debugging I've found the big issue in the POC encoder- teh final value in the value range
+was 57, and needed to be a 58.
+
+Now I can move onward! Finally! The Binary Idx is now being assigned appropriately and we move on to
+the next step.
+
+We reorganized and cleaned up the POC in kate in order to make it match the final version a bit more accurately.
+
+I've started building a simple version of the genetic engine for the POC that's only going to handle ~5 genes, and use
+them to determine the response from the determined response bank. I think I will also try and wire up a way for how the
+response bank is chosen- that is, which bank a given binary_idx points to, to be genetically determined.
+
+We're making progress!
+
+1/9/2026-
+
+Another day, another bug to solve.
+
+Yesterday I was getting a not hashable error from my .get usage, so. That or the GeneticsEnginePOC would be a
+good place to start!
+
+It was from my Allele() arg, not .get itself.
+
+I got the GeneticEnginePoc to run so far and print a genotype!
+
+1/10/2026-
+
+I had to take a few days off from everything for sanity's sake.
+Can't work endlessly if I'm too tired to work!
+
+Anyway, as of right now the GeneticEnginePoc is running and printing as desired.
+I guess that means that next I should start on building a primitive CU cluster to work with?
+
+1/11/2026&1/12/2026-
+
+I didn't actually code today but I spent several hours yesterday coding and didn't journal at all
+but basically where we are after yesterday is ready to begin working on the routing logic. I mapped the
+possible genetic combnations and case results and both the POC Hippocampus and the POC Genetics Engine are
+functioning as intended and the handoff is happening cleanly!
+
+We're really getting somewhere! I'm very tired after a long day, so I won't be coding tonight, but hopefully
+tomorrow i'll be back on it!
+
+
