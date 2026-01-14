@@ -1268,4 +1268,15 @@ to figure it out tonight.
 
 Let me sleep on it, perhaps.
 
+1/14/2026-
 
+This morning in the Kate POC I was able to clean up the routing and cases dicts a bit and generate a base value
+to be used with the CUs sucessfully! I was rebuilt the CognitiveUnits from a data class to a typical class,
+just because I feel more confident with them at the moment and need confidence and control. If I become a bit
+more accustomed to data classes between the POC and v1 and find I prefer them then they'll reemerge by v1.
+
+I'm pretty proud!
+
+I also moved the working POC into Pycharm so it'll be a part of the main projcet.
+Thye are tester.py and GeneticEnginePOC.py. I need to clean up some of the files
+in the main project but I'll get around to it.
