@@ -1253,3 +1253,19 @@ We're really getting somewhere! I'm very tired after a long day, so I won't be c
 tomorrow i'll be back on it!
 
 
+1/13/2026-
+
+I'm working late at night and I'm pretty sleepy so I probably won't be doing much,
+but. So far the Frontal Lobe in the POC is running and routing is *kinda* running;
+it gets through to the debug statement but it's printing empty gene variables BUT
+I know why, it's because of the gene_num mismatch. I for whatever reason built gene
+num to use actual numbers but spelled the numbers out in the variable names.
+I guess the obvious easy solution here is to change the variable names to
+numbers.
+
+We tried that but there's still an issue. But I think I might be too tired
+to figure it out tonight.
+
+Let me sleep on it, perhaps.
+
+
