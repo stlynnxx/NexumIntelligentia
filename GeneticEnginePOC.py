@@ -1,6 +1,8 @@
 import random
 
-geno_map = { "Gene 1": {"Idx": 0, "Geno": (0.25, 0.50, 0.75), "Variations": ("Normal", "Lowered")},
+from wx.lib.agw.speedmeter import weights
+
+geno_map = { "Gene 1": {"Idx": 0, "Geno": (0.25, 0.50, 0.75), "Variations": ("Normal", "Lowered"), "Multiplier": ()},
              "Gene 2": {"Idx": 1, "Geno": (0.25, 0.50, 0.75), "Variations": ("Normal", "Lowered")},
              "Gene 3": {"Idx": 2, "Geno": (0.25, 0.50, 0.75), "Variations": ("Normal", "Lowered")},
              "Gene 4": {"Idx": 3, "Geno": (0.25, 0.50, 0.75), "Variations": ("Normal", "Lowered")},
@@ -29,6 +31,7 @@ class Allele:
             self.genotyper()
             self.printer(self.a, self.b, self.c)
             self.save()
+            self.multiplier()
             if self.gene_count <= 6:
                 print(f"(Allele)Export: {export}")
             self.export()
@@ -51,6 +54,27 @@ class Allele:
         print(f"Save Genotype {self.genotype}")
         export[f"Gene {self.gene_count}"]["Genotype"] = self.genotype
         self.gene_count += 1
+    def multiplier(self):
+        variants = geno_map.get(self.gene, {}).get("Variations", ("",""))
+        self.variant = random.choice(variants)
+        match self.genotype:
+            case "aa":
+                multipliers = geno_map.get(self.gene, {}).get("Geno", (0,0,0))
+                multiplier = multipliers[0]
+
+            case "Aa":
+                multipliers = geno_map.get(self.gene, {}).get("Geno", (0,0,0))
+                multiplier = multipliers[1]
+            case "AA":
+                multipliers = geno_map.get(self.gene, {}).get("Geno", (0,0,0))
+                multiplier = multipliers[2]
+        if self.genotype == "Lowered":
+            multiplier *= 0.50
+
+
+
+        geno_map[f"{self.gene}"]["Multiplier"] = multiplier
+        print(f"Multiplier: {multiplier}")
     def export(self):
         return export
 

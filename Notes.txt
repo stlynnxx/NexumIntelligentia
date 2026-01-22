@@ -1280,3 +1280,29 @@ I'm pretty proud!
 I also moved the working POC into Pycharm so it'll be a part of the main projcet.
 Thye are tester.py and GeneticEnginePOC.py. I need to clean up some of the files
 in the main project but I'll get around to it.
+
+
+The base gene avg needs to be weighted by genotype
+
+1/21/2026-
+
+I can't believe it's beena a week since I've gotten anything done in here. Crazy. But
+such is life.
+
+Tonight we straightened out the loops in the both the Cognitive Unit and Cognitive Bank
+classes and the vaults should be ready to initalize cleanly and completely. The next step
+in this process will be getting the genetically determined base value and feeding it into
+the vaults.
+
+We've gone back into the genetic engine POC and tied the multiplier to the genotype.
+Within tester, the pre_base will be calculated by doing the 0.0185185185 * multiplier,
+and the the pre_base is what will be used for base * case, in order to make it more
+individualized and genetically determined. If we want to make it more truly genetically
+nuanced, we should eventually figure out a system to make the genotype vals genetically
+determined as well, but that is beyond the scope of what I want to do tonight. Tonight
+was more so supposed to just be about getting back in here.
+
+Although actually, i'm not sure if that makes sense. Maybe it makes more sense for the values
+to be static.
+
+I'll need more research before I can tell for sure.

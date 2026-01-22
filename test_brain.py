@@ -30,7 +30,7 @@ class CognitiveUnit:
     def process(self, stimulus: float) -> float:
         total_emit = 0
         for node in self.Nodes:
-            node.emit = math.tanh((node.base + stimulus) * node.augment)
+            node.emit = math.tanh((node.pre_base + stimulus) * node.augment)
         total_emit += node.emit
         total_emit *= node.emit_entropy
         return total_emit / len(self.Nodes)
