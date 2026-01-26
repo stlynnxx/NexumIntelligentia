@@ -1,12 +1,12 @@
 import random
 
-from wx.lib.agw.speedmeter import weights
 
-geno_map = { "Gene 1": {"Idx": 0, "Geno": (0.25, 0.50, 0.75), "Variations": ("Normal", "Lowered"), "Multiplier": ()},
-             "Gene 2": {"Idx": 1, "Geno": (0.25, 0.50, 0.75), "Variations": ("Normal", "Lowered"), "Multiplier": ()},
-             "Gene 3": {"Idx": 2, "Geno": (0.25, 0.50, 0.75), "Variations": ("Normal", "Lowered"), "Mulitplier": ()},
-             "Gene 4": {"Idx": 3, "Geno": (0.25, 0.50, 0.75), "Variations": ("Normal", "Lowered"), "Multiplier": ()},
-             "Gene 5": {"Idx": 4, "Geno": (0.25, 0.50, 0.75), "Variations": ("Normal", "Lowered"), "Multiplier": ()},
+
+geno_map = { "Gene 1": {"Idx": 0, "Geno": (1,2,3), "Variations": ("Normal", "Lowered"), "Multiplier": ()},
+             "Gene 2": {"Idx": 1, "Geno": (1,2,3), "Variations": ("Normal", "Lowered"), "Multiplier": ()},
+             "Gene 3": {"Idx": 2, "Geno": (1,2,3), "Variations": ("Normal", "Lowered"), "Mulitplier": ()},
+             "Gene 4": {"Idx": 3, "Geno": (1,2,3), "Variations": ("Normal", "Lowered"), "Multiplier": ()},
+             "Gene 5": {"Idx": 4, "Geno": (1,2,3), "Variations": ("Normal", "Lowered"), "Multiplier": ()},
 
 
 }
@@ -46,9 +46,13 @@ class Allele:
 
         return self.a, self.b, self.c
     def printer(self, a, b, c):
-        a, b, c = self.a, self.b, self.c
+
+
+        weights = [a,b,c]
         print(f"Printer Debug: {a, b, c}")
-        self.genotype = random.choices(['aa','Aa', 'AA'], weights=[a,b,c])[0]
+        if sum(weights) <= 0:
+            raise ValueError(f"Bad weights: {weights}")
+        self.genotype = random.choices(['aa','Aa', 'AA'], weights=weights, k=1)[0]
         # print
     def save(self):
         print(f"Save Gene {self.gene}")

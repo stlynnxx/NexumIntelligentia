@@ -1,8 +1,4 @@
 import statistics
-from dataclasses import dataclass
-from platform import node
-
-from yaml import emit
 
 from GeneticEnginePOC import Allele
 
@@ -157,51 +153,55 @@ cases = {1: {"x": pre_base, "y": 3.0},
 # Augment should be more shaped by experience.
 # Emit is the result.
 class CognitiveUnit:
-    def __init__(self, input, base, augment):
+    def __init__(self, base, augment):
+
+        self.input = 0
+        self.inputs = handoff['values']
         self.emits = []
-        input = input
+        self.input = input
         base, augment = base, augment
         self.cluster_size = 8
-        for i in range(self.cluster_size):
-            self.emits.append(self.node(input, base, augment))
-        self.avg = statistics.mean(self.emits)
+
+        self.caller(base, augment)
+        self.emits_avg = statistics.mean(self.emits)
 
     def node(self, input, base, augment):
         input = input
+
         base = base
         augment = augment
-        val = base / input
-        emit = augment * val
+        if input == 0:
+            return 0
+        val = float(base) / float(input)
+        emit = float(augment) * val
         return emit
+    def caller(self, base, augment):
+        for i in self.inputs:
+            self.input = i
+            self.emits.append(self.node(self.input, base, augment))
 
-
-
-
-
-
-# Rough gene pairings-
-#  -1&2- Proto Signal
-#  -1&3- Proto Base
-#  -1&4-
-#
-#  -2&3- Proto Base
-#  -2&4- Proto Signal
 
 class FrontalLobe:
     def __init__(self):
-        self.augment = 0
+
         self.final_base = 0
+        # self.input = 0
+        self.inputs = handoff['values']
+
+        self.emit_avg = 0
         self.a = Allele()
         self.importer()
-        # self.routing()
         self.baser()
-        self.augmenter()
-        cu = CognitiveUnit(input,self.final_base,self.augment)
-        self.emit_avg = cu.avg
-        cb = CognitiveBank()
+        self.augment = self.augmenter()
+        self.cu_interface()
+        # cb = CognitiveBank()
     def importer(self):
         import_bank = self.a.export()
         print(f"(Tester)Import: {import_bank}")
+    def cu_interface(self):
+        cu = CognitiveUnit(self.final_base,self.augment)
+        self.emit_avg = cu.emits_avg
+        print(f"RESPONSE: {self.emit_avg}")
     def baser(self):
         self.case_one = routing.get("Gene Pair 3&4/1", {}).get("Case", {})
         self.case_two = routing.get("Gene Pair 1&3/2", {}).get("Case", {})
@@ -213,12 +213,12 @@ class FrontalLobe:
         self.case_three_x, self.case_three_y = cases[self.case_three]["x"], cases[self.case_three]["y"]
         self.case_four_x, self.case_four_y = cases[self.case_four]["x"], cases[self.case_four]["y"]
         self.case_five_x, self.case_five_y = cases[self.case_five]["x"], cases[self.case_five]["y"]
-        self.base_one = self.case_one_x * self.case_one_y
-        self.base_two = self.case_two_x * self.case_two_y
-        self.base_three = self.case_three_x * self.case_three_y
-        self.base_four = self.case_four_x * self.case_four_y
-        self.base_five = self.case_five_x * self.case_five_y
-        self.final_base = statistics.mean([self.base_one, self.base_two, self.base_three,
+        self.base_one = float(self.case_one_x) * float(self.case_one_y)
+        self.base_two = float(self.case_two_x) * float(self.case_two_y)
+        self.base_three = float(self.case_three_x) * float(self.case_three_y)
+        self.base_four = float(self.case_four_x) * float(self.case_four_y)
+        self.base_five = float(self.case_five_x) * float(self.case_five_y)
+        self.final_base = statistics.fmean([self.base_one, self.base_two, self.base_three,
                                           self.base_four, self.base_five])
         print(f"Final Base: {self.final_base}")
     def augmenter(self):
@@ -227,17 +227,18 @@ class FrontalLobe:
         case_three = routing.get("Gene Pair 2&4/4", {}).get("Case", {})
         case_four = routing.get("Gene Pair 2&3/5", {}).get("Case", {})
         case_five = routing.get("Gene Pair 1&4/6", {}).get("Case", {})
-        case_one_x, case_one_y = cases[case_one], cases[case_one]
-        case_two_x, case_two_y = cases[case_two], cases[case_two]
-        case_three_x, case_three_y = cases[case_three], cases[case_three]
-        case_four_x, case_four_y = cases[case_four], cases[case_four]
-        case_five_x, case_five_y = cases[case_five], cases[case_five]
-        aug_one = case_one_x * self.case_one_y
-        aug_two = case_two_x * self.case_two_y
-        aug_three = case_three_x * self.case_three_y
-        aug_four = case_four_x * self.case_four_y
-        aug_five = case_five_x * self.case_five_y
-        self.augment = statistics.mean([aug_one, aug_two, aug_three, aug_four, aug_five])
+        case_one_x, case_one_y = cases[case_one]["x"], cases[case_one]["y"]
+        case_two_x, case_two_y = cases[case_two]["x"], cases[case_two]["y"]
+        case_three_x, case_three_y = cases[case_three]["x"], cases[case_three]["y"]
+        case_four_x, case_four_y = cases[case_four]["x"], cases[case_four]["y"]
+        case_five_x, case_five_y = cases[case_five]["x"], cases[case_five]["y"]
+        aug_one = float(case_one_x) * float(self.case_one_y)
+        aug_two = float(case_two_x) * float(self.case_two_y)
+        aug_three = float(case_three_x) * float(self.case_three_y)
+        aug_four = float(case_four_x) * float(self.case_four_y)
+        aug_five = float(case_five_x) * float(self.case_five_y)
+        self.augment = statistics.fmean([aug_one, aug_two, aug_three, aug_four, aug_five])
+        return self.augment
 class CognitiveBank(FrontalLobe):
     # For the POC design we want 64 units overall in the bank,
     # with 32 per vault.
@@ -272,7 +273,7 @@ class Hippocampus:
     def __init__(self):
         self.string_decimal_list = []
         self.binary_idx = 0
-        self.process()
+        # self.process()
         self.encode()
         self.second_process()
         self.process()
@@ -297,7 +298,7 @@ class Hippocampus:
         self.string_decimal_list = [ord(char) for char in user_in]
         for val, char in enumerate(self.string_decimal_list):
             handoff['values'].append(char)
-        print(handoff['store']['String Decimal List'])
+        print(f"HANDOFF STORE: {handoff['store']['String Decimal List']}")
 
     def process(self):
         print_count = 1
@@ -312,7 +313,7 @@ class Hippocampus:
                 print(f'Num: {num}')
                 handoff['binaries'][f'binary idx {num}'] = 1
                 print_count += 1
-            print(f'final: {handoff['binaries']}')
+            print(f'---final: {handoff['binaries']}')
 
 
 if __name__ == "__main__":
