@@ -3,10 +3,10 @@ import random
 from wx.lib.agw.speedmeter import weights
 
 geno_map = { "Gene 1": {"Idx": 0, "Geno": (0.25, 0.50, 0.75), "Variations": ("Normal", "Lowered"), "Multiplier": ()},
-             "Gene 2": {"Idx": 1, "Geno": (0.25, 0.50, 0.75), "Variations": ("Normal", "Lowered")},
-             "Gene 3": {"Idx": 2, "Geno": (0.25, 0.50, 0.75), "Variations": ("Normal", "Lowered")},
-             "Gene 4": {"Idx": 3, "Geno": (0.25, 0.50, 0.75), "Variations": ("Normal", "Lowered")},
-             "Gene 5": {"Idx": 4, "Geno": (0.25, 0.50, 0.75), "Variations": ("Normal", "Lowered")},
+             "Gene 2": {"Idx": 1, "Geno": (0.25, 0.50, 0.75), "Variations": ("Normal", "Lowered"), "Multiplier": ()},
+             "Gene 3": {"Idx": 2, "Geno": (0.25, 0.50, 0.75), "Variations": ("Normal", "Lowered"), "Mulitplier": ()},
+             "Gene 4": {"Idx": 3, "Geno": (0.25, 0.50, 0.75), "Variations": ("Normal", "Lowered"), "Multiplier": ()},
+             "Gene 5": {"Idx": 4, "Geno": (0.25, 0.50, 0.75), "Variations": ("Normal", "Lowered"), "Multiplier": ()},
 
 
 }
@@ -25,6 +25,7 @@ class Allele:
         self.a, self.b, self.c = 0,0,0
 
         self.gene_count = 1
+        self.multiplicant = 0
         for gene in geno_map:
             self.gene = gene
             print(f"Gene Loop: {self.gene}")
@@ -48,7 +49,7 @@ class Allele:
         a, b, c = self.a, self.b, self.c
         print(f"Printer Debug: {a, b, c}")
         self.genotype = random.choices(['aa','Aa', 'AA'], weights=[a,b,c])[0]
-        print
+        # print
     def save(self):
         print(f"Save Gene {self.gene}")
         print(f"Save Genotype {self.genotype}")
@@ -57,24 +58,26 @@ class Allele:
     def multiplier(self):
         variants = geno_map.get(self.gene, {}).get("Variations", ("",""))
         self.variant = random.choice(variants)
+        multipliers = geno_map.get(self.gene, {}).get("Geno", (0, 0, 0))
+
         match self.genotype:
             case "aa":
-                multipliers = geno_map.get(self.gene, {}).get("Geno", (0,0,0))
-                multiplier = multipliers[0]
+
+                self.multiplicant = multipliers[0]
 
             case "Aa":
-                multipliers = geno_map.get(self.gene, {}).get("Geno", (0,0,0))
-                multiplier = multipliers[1]
+
+                self.multiplicant = multipliers[1]
             case "AA":
-                multipliers = geno_map.get(self.gene, {}).get("Geno", (0,0,0))
-                multiplier = multipliers[2]
+
+                self.multiplicant = multipliers[2]
         if self.genotype == "Lowered":
-            multiplier *= 0.50
+            self.multiplicant *= 0.50
 
 
 
-        geno_map[f"{self.gene}"]["Multiplier"] = multiplier
-        print(f"Multiplier: {multiplier}")
+        geno_map[f"{self.gene}"]["Multiplier"] = self.multiplicant
+        print(f"Multiplier: {self.multiplicant}")
     def export(self):
         return export
 

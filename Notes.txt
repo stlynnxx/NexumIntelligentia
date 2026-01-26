@@ -1306,3 +1306,13 @@ Although actually, i'm not sure if that makes sense. Maybe it makes more sense f
 to be static.
 
 I'll need more research before I can tell for sure.
+
+1/25/2026-
+
+We got a bit farther tonight; I was able to write out most the logic for
+determining the augment value and also wire up the cognitive units and get that ready.
+
+Our next steps will be to finish encoding the input to go into the units, and to start
+thinking about how the Cognitive Banks fit in next.
+
+This is really exciting!

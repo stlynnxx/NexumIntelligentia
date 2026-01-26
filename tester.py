@@ -2,6 +2,8 @@ import statistics
 from dataclasses import dataclass
 from platform import node
 
+from yaml import emit
+
 from GeneticEnginePOC import Allele
 
 
@@ -33,7 +35,7 @@ routing = {"Gene Pair 1&2/1": {"Idx": 0,"Genotypes": ("AA","AA"), "Case": 1},
            "Gene Pair 1&2/9": {"Idx": 8, "Genotypes": ("aa", "Aa"), "Case": 9},
            # Base 1
            "Gene Pair 3&4/1": {"Idx": 9,"Genotypes": ("AA","AA"), "Pre_Base": 0.0185185185, "Case": 10},
-
+           # Aug 1
            "Gene Pair 3&4/2": {"Idx": 10,"Genotypes": ("aa", "AA"), "Pre_Base": 0.0180180180, "Case": 11},
            "Gene Pair 3&4/3": {"Idx": 11,"Genotypes": ("aa", "aa"), "Pre_Base": 0.01 , "Case": 12},
            "Gene Pair 3&4/4": {"Idx": 12,"Genotypes": ("AA", "aa"), "Case": 13},
@@ -45,7 +47,7 @@ routing = {"Gene Pair 1&2/1": {"Idx": 0,"Genotypes": ("AA","AA"), "Case": 1},
            "Gene Pair 1&3/1": {"Idx": 18,"Genotypes": ("AA","AA"), "Case": 19},
            # Base 2
            "Gene Pair 1&3/2": {"Idx": 19,"Genotypes": ("aa", "AA"), "Case": 20},
-
+            # Aug 2
            "Gene Pair 1&3/3": {"Idx": 20,"Genotypes": ("aa", "aa"), "Case": 21},
            "Gene Pair 1&3/4": {"Idx": 21,"Genotypes": ("AA", "aa"), "Case": 22},
            "Gene Pair 1&3/5": {"Idx": 22,"Genotypes": ("Aa","Aa"), "Case": 23},
@@ -57,7 +59,7 @@ routing = {"Gene Pair 1&2/1": {"Idx": 0,"Genotypes": ("AA","AA"), "Case": 1},
            "Gene Pair 2&4/2": {"Idx": 28,"Genotypes": ("aa", "AA"), "Case": 29},
            # Base 3
            "Gene Pair 2&4/3": {"Idx": 29,"Genotypes": ("aa", "aa"), "Case": 30},
-
+            # Aug 3
            "Gene Pair 2&4/4": {"Idx": 30,"Genotypes": ("AA", "aa"), "Case": 31},
            "Gene Pair 2&4/5": {"Idx": 31,"Genotypes": ("Aa","Aa"), "Case": 32},
            "Gene Pair 2&4/6": {"Idx": 32,"Genotypes": ("AA", "Aa"), "Case": 33},
@@ -69,7 +71,7 @@ routing = {"Gene Pair 1&2/1": {"Idx": 0,"Genotypes": ("AA","AA"), "Case": 1},
            "Gene Pair 2&3/3": {"Idx": 38,"Genotypes": ("aa", "aa"), "Case": 39},
            # Base 4
            "Gene Pair 2&3/4": {"Idx": 39,"Genotypes": ("AA", "aa"),  "Case": 40},
-
+            # Aug 4
            "Gene Pair 2&3/5": {"Idx": 40,"Genotypes": ("Aa","Aa"),  "Case": 41},
            "Gene Pair 2&3/6": {"Idx": 41,"Genotypes": ("AA", "Aa"),  "Case": 42},
            "Gene Pair 2&3/7": {"Idx": 42,"Genotypes": ("Aa", "AA"),  "Case": 43},
@@ -81,7 +83,7 @@ routing = {"Gene Pair 1&2/1": {"Idx": 0,"Genotypes": ("AA","AA"), "Case": 1},
            "Gene Pair 1&4/4": {"Idx": 48,"Genotypes": ("AA", "aa"),  "Case": 49},
            # Base 5
            "Gene Pair 1&4/5": {"Idx": 49,"Genotypes": ("Aa","Aa"),  "Case": 50},
-
+            # Aug 5
            "Gene Pair 1&4/6": {"Idx": 50,"Genotypes": ("AA", "Aa"),  "Case": 51},
            "Gene Pair 1&4/7": {"Idx": 51,"Genotypes": ("Aa", "AA"),  "Case": 52},
            "Gene Pair 1&4/8": {"Idx": 52,"Genotypes": ("Aa", "aa"),  "Case": 53},
@@ -155,16 +157,26 @@ cases = {1: {"x": pre_base, "y": 3.0},
 # Augment should be more shaped by experience.
 # Emit is the result.
 class CognitiveUnit:
-    def __init__(self, base, augment, emit):
-        base, augment, emit = base, augment, emit
+    def __init__(self, input, base, augment):
+        self.emits = []
+        input = input
+        base, augment = base, augment
         self.cluster_size = 8
         for i in range(self.cluster_size):
-            self.node(base, augment, emit)
+            self.emits.append(self.node(input, base, augment))
+        self.avg = statistics.mean(self.emits)
 
-        def node(self, base, augment, emit):
-            base = base
-            augment = augment
-            emit = emit
+    def node(self, input, base, augment):
+        input = input
+        base = base
+        augment = augment
+        val = base / input
+        emit = augment * val
+        return emit
+
+
+
+
 
 
 # Rough gene pairings-
@@ -177,11 +189,16 @@ class CognitiveUnit:
 
 class FrontalLobe:
     def __init__(self):
-        cu = CognitiveUnit()
+        self.augment = 0
+        self.final_base = 0
         self.a = Allele()
         self.importer()
         # self.routing()
         self.baser()
+        self.augmenter()
+        cu = CognitiveUnit(input,self.final_base,self.augment)
+        self.emit_avg = cu.avg
+        cb = CognitiveBank()
     def importer(self):
         import_bank = self.a.export()
         print(f"(Tester)Import: {import_bank}")
@@ -204,6 +221,23 @@ class FrontalLobe:
         self.final_base = statistics.mean([self.base_one, self.base_two, self.base_three,
                                           self.base_four, self.base_five])
         print(f"Final Base: {self.final_base}")
+    def augmenter(self):
+        case_one = routing.get("Gene Pair 3&4/2", {}).get("Case", {})
+        case_two = routing.get("Gene Pair 1&3/3", {}).get("Case", {})
+        case_three = routing.get("Gene Pair 2&4/4", {}).get("Case", {})
+        case_four = routing.get("Gene Pair 2&3/5", {}).get("Case", {})
+        case_five = routing.get("Gene Pair 1&4/6", {}).get("Case", {})
+        case_one_x, case_one_y = cases[case_one], cases[case_one]
+        case_two_x, case_two_y = cases[case_two], cases[case_two]
+        case_three_x, case_three_y = cases[case_three], cases[case_three]
+        case_four_x, case_four_y = cases[case_four], cases[case_four]
+        case_five_x, case_five_y = cases[case_five], cases[case_five]
+        aug_one = case_one_x * self.case_one_y
+        aug_two = case_two_x * self.case_two_y
+        aug_three = case_three_x * self.case_three_y
+        aug_four = case_four_x * self.case_four_y
+        aug_five = case_five_x * self.case_five_y
+        self.augment = statistics.mean([aug_one, aug_two, aug_three, aug_four, aug_five])
 class CognitiveBank(FrontalLobe):
     # For the POC design we want 64 units overall in the bank,
     # with 32 per vault.
