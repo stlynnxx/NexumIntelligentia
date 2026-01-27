@@ -2,11 +2,11 @@ import random
 
 
 
-geno_map = { "Gene 1": {"Idx": 0, "Geno": (1,2,3), "Variations": ("Normal", "Lowered"), "Multiplier": ()},
-             "Gene 2": {"Idx": 1, "Geno": (1,2,3), "Variations": ("Normal", "Lowered"), "Multiplier": ()},
-             "Gene 3": {"Idx": 2, "Geno": (1,2,3), "Variations": ("Normal", "Lowered"), "Mulitplier": ()},
-             "Gene 4": {"Idx": 3, "Geno": (1,2,3), "Variations": ("Normal", "Lowered"), "Multiplier": ()},
-             "Gene 5": {"Idx": 4, "Geno": (1,2,3), "Variations": ("Normal", "Lowered"), "Multiplier": ()},
+geno_map = { "Gene 1": {"Idx": 0, "Geno": (0.25,0.50,0.75), "Variations": ("Normal", "Lowered"), "Multiplier": ()},
+             "Gene 2": {"Idx": 1, "Geno": (0.25,0.50,0.75), "Variations": ("Normal", "Lowered"), "Multiplier": ()},
+             "Gene 3": {"Idx": 2, "Geno": (0.25,0.50,0.75), "Variations": ("Normal", "Lowered"), "Mulitplier": ()},
+             "Gene 4": {"Idx": 3, "Geno": (0.25,0.50,0.75), "Variations": ("Normal", "Lowered"), "Multiplier": ()},
+             "Gene 5": {"Idx": 4, "Geno": (0.25,0.50,0.75), "Variations": ("Normal", "Lowered"), "Multiplier": ()},
 
 
 }

@@ -20,7 +20,8 @@ genome = {}
 pre_base = 0.0185185185
 
 
-routing = {"Gene Pair 1&2/1": {"Idx": 0,"Genotypes": ("AA","AA"), "Case": 1},
+routing = {
+           "Gene Pair 1&2/1": {"Idx": 0,"Genotypes": ("AA","AA"), "Case": 1},
            "Gene Pair 1&2/2": {"Idx": 1,"Genotypes": ("aa", "AA"), "Case": 2},
            "Gene Pair 1&2/3": {"Idx": 2,"Genotypes": ("aa", "aa"), "Case": 3},
            "Gene Pair 1&2/4": {"Idx": 3,"Genotypes": ("AA", "aa"), "Case": 4},
@@ -83,7 +84,41 @@ routing = {"Gene Pair 1&2/1": {"Idx": 0,"Genotypes": ("AA","AA"), "Case": 1},
            "Gene Pair 1&4/6": {"Idx": 50,"Genotypes": ("AA", "Aa"),  "Case": 51},
            "Gene Pair 1&4/7": {"Idx": 51,"Genotypes": ("Aa", "AA"),  "Case": 52},
            "Gene Pair 1&4/8": {"Idx": 52,"Genotypes": ("Aa", "aa"),  "Case": 53},
-           "Gene Pair 1&4/9": {"Idx": 53, "Genotypes": ("aa", "Aa"),  "Case": 54},}
+           "Gene Pair 1&4/9": {"Idx": 53, "Genotypes": ("aa", "Aa"),  "Case": 54},
+            # *
+            "Gene 1/aa": {"Idx": 54, "Genotypes": ("aa"), "Case": 55},
+            # *
+            "Gene 1/aA": {"Idx": 55, "Genotypes": ("aA"), "Case": 56},
+            "Gene 1/AA": {"Idx": 56, "Genotypes": ("AA"), "Case": 57},
+            "Gene 2/aa": {"Idx": 57, "Genotypes": ("aa"), "Case": 58},
+            "Gene 2/aA": {"Idx": 58, "Genotypes": ("aA"), "Case": 59},
+            # *
+            "Gene 2/AA": {"Idx": 59, "Genotypes": ("AA"), "Case": 60},
+            # *
+            "Gene 3/aa": {"Idx": 60, "Genotypes": ("aa"), "Case": 61},
+            # *
+            "Gene 3/aA": {"Idx": 61, "Genotypes": ("aA"), "Case": 62},
+            # *
+            "Gene 3/AA": {"Idx": 62, "Genotypes": ("AA"), "Case": 63},
+            # *
+            "Gene 4/aa": {"Idx": 63, "Genotypes": ("aa"), "Case": 64},
+            "Gene 4/aA": {"Idx": 64, "Genotypes": ("aA"), "Case": 65},
+            "Gene 4/AA": {"Idx": 65, "Genotypes": ("AA"), "Case": 66},
+            # *
+            "Gene 5/aa": {"Idx": 66, "Genotypes": ("aa"), "Case": 67},
+            # *
+            "Gene 5/aA": {"Idx": 67, "Genotypes": ("aA"), "Case": 68},
+            "Gene 5/AA": {"Idx": 68, "Genotypes": ("AA"), "Case": 69},
+
+
+
+
+
+
+
+
+
+}
 
 
 
@@ -148,6 +183,14 @@ cases = {1: {"x": pre_base, "y": 3.0},
          52: {"x": pre_base * 52, "y": 2.70, "base": ()},
          53: {"x": pre_base * 53, "y": 2.65, "base": ()},
          54: {"x": pre_base * 54, "y": 2.60},
+         # These cases are for the pre-base calculations.
+         # We'll fix the order in v1
+         55: {"Genes": ("Gene 1/aa", "Gene 2/AA", "Gene 3/Aa", "Gene 4/aa", "Gene 5/aA")},
+         56: {"Genes": ("Gene 2/Aa", "Gene 3/aa", "Gene 5/aa")},
+         57: {"Genes": ("Gene 3/AA", "Gene 4/aa", "Gene 1/AA")},
+         58: {"Genes": ()}
+
+
     }
 # The base value should be genetically determined and include some sort of noise signal factor in the determintation
 # Augment should be more shaped by experience.
@@ -183,12 +226,16 @@ class CognitiveUnit:
 
 class FrontalLobe:
     def __init__(self):
+        self.pre_base = 0
+        self.pre_bases = {}
 
         self.final_base = 0
         # self.input = 0
         self.inputs = handoff['values']
 
         self.emit_avg = 0
+        self.genotypes = {}
+        self.import_bank = {}
         self.a = Allele()
         self.importer()
         self.baser()
@@ -196,13 +243,38 @@ class FrontalLobe:
         self.cu_interface()
         # cb = CognitiveBank()
     def importer(self):
-        import_bank = self.a.export()
-        print(f"(Tester)Import: {import_bank}")
+        self.import_bank = self.a.export()
+
+        gene_count = 1
+        for entry in self.import_bank:
+            self.genotypes = self.import_bank[f'Gene {gene_count}']['Genotype']
+            gene_count += 1
+        # print(f"(Tester)Import: {import_bank}")
     def cu_interface(self):
         cu = CognitiveUnit(self.final_base,self.augment)
         self.emit_avg = cu.emits_avg
         print(f"RESPONSE: {self.emit_avg}")
+    def pre_base(self):
+        loop_bool = True
+        idx_counter = 54
+        gene_num = 1
+        sub_counter = 0
+        while loop_bool == True:
+            self.pre_bases = f"routing['Gene {gene_num}/{self.genotype}']['{idx_counter}']"
+
+            idx_counter += 1
+            sub_counter += 1
+            if sub_counter == 3:
+                gene_num += 1
+            if idx_counter >= 69:
+                loop_bool = False
+
+
+
     def baser(self):
+
+
+
         self.case_one = routing.get("Gene Pair 3&4/1", {}).get("Case", {})
         self.case_two = routing.get("Gene Pair 1&3/2", {}).get("Case", {})
         self.case_three = routing.get("Gene Pair 2&4/3", {}).get("Case", {})
@@ -220,7 +292,7 @@ class FrontalLobe:
         self.base_five = float(self.case_five_x) * float(self.case_five_y)
         self.final_base = statistics.fmean([self.base_one, self.base_two, self.base_three,
                                           self.base_four, self.base_five])
-        print(f"Final Base: {self.final_base}")
+        # print(f"Final Base: {self.final_base}")
     def augmenter(self):
         case_one = routing.get("Gene Pair 3&4/2", {}).get("Case", {})
         case_two = routing.get("Gene Pair 1&3/3", {}).get("Case", {})
@@ -275,15 +347,15 @@ class Hippocampus:
         self.binary_idx = 0
         # self.process()
         self.encode()
-        self.second_process()
+        # self.second_process()
         self.process()
 
 
 
-    def second_process(self):
-        for val in handoff['store']['String Decimal List']:
-            print(f"Second Process Print: {val}")
-        print('String Decimal List:', handoff['store']['String Decimal List'])
+    # def second_process(self):
+        # for val in handoff['store']['String Decimal List']:
+            # print(f"Second Process Print: {val}")
+        # print('String Decimal List:', handoff['store']['String Decimal List'])
             # int(val)
             # avg_set = [val]
         # averaged = statistics.mean(avg_set)
@@ -298,22 +370,22 @@ class Hippocampus:
         self.string_decimal_list = [ord(char) for char in user_in]
         for val, char in enumerate(self.string_decimal_list):
             handoff['values'].append(char)
-        print(f"HANDOFF STORE: {handoff['store']['String Decimal List']}")
+        # print(f"HANDOFF STORE: {handoff['store']['String Decimal List']}")
 
     def process(self):
         print_count = 1
         for num in handoff['values']:
-            print(f"Values: {handoff['values']}")
-            print(f"Process Print {print_count}: {num}")
+            # print(f"Values: {handoff['values']}")
+            # print(f"Process Print {print_count}: {num}")
             if 48 <= num < 53:
-                print(f'Num: {num}')
+                # print(f'Num: {num}')
                 handoff['binaries'][f'binary idx {num}'] = 0
                 print_count += 1
             elif 53 <= num < 58:
-                print(f'Num: {num}')
+                # print(f'Num: {num}')
                 handoff['binaries'][f'binary idx {num}'] = 1
                 print_count += 1
-            print(f'---final: {handoff['binaries']}')
+            # print(f'---final: {handoff['binaries']}')
 
 
 if __name__ == "__main__":

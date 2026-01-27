@@ -1331,3 +1331,9 @@ even dreaming about the project.. and now here we are.
 
 There's still so much more left to do, but we've also come so far already.
 No reason to quit now.
+
+1/27/2026-
+So far this morning I've started building logic for genetically determining the pre_base
+value in pursuit of more varied results. I've got a genotypes dict built and I need to refine the logic for
+pulling the genotypes from there and routing them appropriately. Right now I am determining the
+pre_base value as an average of 5 different monogenic values that vary based on genotype.
