@@ -1337,3 +1337,18 @@ So far this morning I've started building logic for genetically determining the 
 value in pursuit of more varied results. I've got a genotypes dict built and I need to refine the logic for
 pulling the genotypes from there and routing them appropriately. Right now I am determining the
 pre_base value as an average of 5 different monogenic values that vary based on genotype.
+
+2/1/2026-
+
+Welcome to February!
+
+So far this morning I've smoothed out the logic I was working on when I left off last time a bit and actually \
+reorganized the routing dicts for the sake of *efficiency*.
+
+We moved all of the cases into the main routing dict so it's all one now. I was about to make yet another one
+when I realized there was no need for all these separate dicts and it's definitely a hit to efficiency to be loading
+all of those every time instead of one big one.
+
+I made some good progress on the pre_base logic today! It isn't finished yet,
+but, good progress indeed! Today is supposed to be a day off so I think I
+may go take that now.
