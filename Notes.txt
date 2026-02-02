@@ -1352,3 +1352,9 @@ all of those every time instead of one big one.
 I made some good progress on the pre_base logic today! It isn't finished yet,
 but, good progress indeed! Today is supposed to be a day off so I think I
 may go take that now.
+
+We did some more work, and made some more progress on the pre-base logic, but I'm hitting a bug
+and honestly I think I might need to rework it a bit, I think there's some unnecessary complications that could be
+done away with.
+
+One step at a time!

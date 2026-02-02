@@ -1,3 +1,4 @@
+import random
 import statistics
 
 from GeneticEnginePOC import Allele
@@ -116,23 +117,7 @@ routing = {
             # **
             "Gene 5/AA": {"Idx": 68, "Genotypes": ("AA"), "Case": 59},
 
-            "Pre-bases" : {
-                {"Gene 1/aa": (0.1, 0.3, 0.5)},
-                {"Gene 1/aA": (0.2, 0.4, 0.6)},
-                {"Gene 1/AA": (0.3, 0.6, 0.9)},
-                {"Gene 2/aa": (0.1, 0.2, 0.3)},
-                {"Gene 2/aA": (0.4, 0.5, 0.6)},
-                {"Gene 2/AA": (0.7, 0.8, 0.9)},
-                {"Gene 3/aa": (0.9, 0.1, 0.8)},
-                {"Gene 3/aA": (0.2, 0.7, 0.3)},
-                {"Gene 3/AA": (0.6, 0.4, 0.5)},
-                {"Gene 4/aa": (0.2,0.4,0.6)},
-                {"Gene 4/aA": (0.1,0.3,0.5)},
-                {"Gene 4/AA": (0.7,0.8,0.9)},
-                {"Gene 5/aa": (0.9, 0.8, 0.7)},
-                {"Gene 5/aA": (0.6, 0.5, 0.4)},
-                {"Gene 5/AA": (0.3, 0.2, 0.1)}
-             },
+
             "Cases" : {
                 1: {"x": pre_base, "y": 3.0},
                 2: {"x": pre_base * 2, "y": 2.95, "base": ()},
@@ -192,11 +177,11 @@ routing = {
                 # We'll fix the order in v1
             },
             "Pre-base Cases": {
-                55: {"Genes": ("Gene 1/aa", "Gene 2/aA", "Gene 3/AA")},
-                56: {"Genes": ("Gene 4/aA", "Gene 5/aa", "Gene 2/AA")},
-                57: {"Genes": ("Gene 1/AA", "Gene 3/aA", "Gene 4/aa")},
-                58: {"Genes": ("Gene 2/aa", "Gene 5/aA", "Gene 4/AA")},
-                59: {"Genes": ("Gene 3/aa", "Gene 1/aA", "Gene 5/AA")}
+                55: {"Gene 1/aa", "Gene 2/aA", "Gene 3/AA"},
+                56: {"Gene 4/aA", "Gene 5/aa", "Gene 2/AA"},
+                57: {"Gene 1/AA", "Gene 3/aA", "Gene 4/aa"},
+                58: {"Gene 2/aa", "Gene 5/aA", "Gene 4/AA"},
+                59: {"Gene 3/aa", "Gene 1/aA", "Gene 5/AA"}
             },
 
             }
@@ -205,7 +190,23 @@ routing = {
 
 
 
-
+pre_bases = {
+                "Gene 1/aa": {(0.1, 0.3, 0.5)},
+                "Gene 1/aA": {(0.2, 0.4, 0.6)},
+                "Gene 1/AA": {(0.3, 0.6, 0.9)},
+                "Gene 2/aa": {(0.1, 0.2, 0.3)},
+                "Gene 2/aA": {(0.4, 0.5, 0.6)},
+                "Gene 2/AA": {(0.7, 0.8, 0.9)},
+                "Gene 3/aa": {(0.9, 0.1, 0.8)},
+                "Gene 3/aA": {(0.2, 0.7, 0.3)},
+                "Gene 3/AA": {(0.6, 0.4, 0.5)},
+                "Gene 4/aa": {(0.2,0.4,0.6)},
+                "Gene 4/aA": {(0.1,0.3,0.5)},
+                "Gene 4/AA": {(0.7,0.8,0.9)},
+                "Gene 5/aa": {(0.9, 0.8, 0.7)},
+                "Gene 5/aA": {(0.6, 0.5, 0.4)},
+                "Gene 5/AA": {(0.3, 0.2, 0.1)}
+             }
 
 
 
@@ -276,11 +277,11 @@ cases = {1: {"x": pre_base, "y": 3.0},
          54: {"x": pre_base * 54, "y": 2.60},
          # These cases are for the pre-base calculations.
          # We'll fix the order in v1
-         55: {"Genes": ("Gene 1/aa", "Gene 2/aA", "Gene 3/AA")},
-         56: {"Genes": ("Gene 4/aA", "Gene 5/aa", "Gene 2/AA")},
-         57: {"Genes": ("Gene 1/AA", "Gene 3/aA", "Gene 4/aa")},
-         58: {"Genes": ("Gene 2/aa", "Gene 5/aA", "Gene 4/AA")},
-         59: {"Genes": ("Gene 3/aa", "Gene 1/aA", "Gene 5/AA")}
+         55: {"Gene 1/aa", "Gene 2/aA", "Gene 3/AA"},
+         56: {"Gene 4/aA", "Gene 5/aa", "Gene 2/AA"},
+         57: {"Gene 1/AA", "Gene 3/aA", "Gene 4/aa"},
+         58: {"Gene 2/aa", "Gene 5/aA", "Gene 4/AA"},
+         59: {"Gene 3/aa", "Gene 1/aA", "Gene 5/AA"}
     }
 
 # The base value should be genetically determined and include some sort of noise signal factor in the determintation
@@ -317,8 +318,9 @@ class CognitiveUnit:
 
 class FrontalLobe:
     def __init__(self):
-        self.pre_base = 0
+        self.pre_base_val = 0
         self.pre_bases = {}
+        self.grab_geno = ""
 
         self.final_base = 0
         # self.input = 0
@@ -332,6 +334,7 @@ class FrontalLobe:
         self.baser()
         self.augment = self.augmenter()
         self.cu_interface()
+        self.pre_base()
         # cb = CognitiveBank()
     def importer(self):
         self.import_bank = self.a.export()
@@ -350,10 +353,10 @@ class FrontalLobe:
         # and then pick one at "random" (to be genetically determined later)
         # and get the case value from pre-base cases.
         # Each of the three genes in each possible case in pre-base cases
-        # Has an entry in Pre-Base with three corrosponding values, hard
-        # coded for now and probabnly to be gentically determined in the future.
+        # Has an entry in Pre-Base with three corresponding values, hard
+        # coded for now and probably to be genetically determined in the future.
         # We will need to average those values and then that will be our pre-base value
-        # to be used in the final_base calulation.
+        # to be used in the final_base calculation.
         self.case_vals = {
             54: {},
             55: {},
@@ -372,19 +375,51 @@ class FrontalLobe:
             68: {},
 
         }
-        self.grab_cases = {}
-        grab_idx = 54
-        grab_geno = ""
+        self.grab_cases = {
+            "Gene 1/aa": {"Idx": 0,"Case": {}},
+            "Gene 1/aA": {"Idx": 1,"Case": {}},
+            "Gene 1/AA": {"Idx": 2,"Case": {}},
+            "Gene 2/aa": {"Idx": 3,"Case": {}},
+            "Gene 2/aA": {"Idx": 4,"Case": {}},
+            "Gene 2/AA": {"Idx": 5,"Case": {}},
+            "Gene 3/aa": {"Idx": 6,"Case": {}},
+            "Gene 3/aA": {"Idx": 7,"Case": {}},
+            "Gene 3/AA": {"Idx": 8,"Case": {}},
+            "Gene 4/aa": {"Idx": 9,"Case": {}},
+            "Gene 4/aA": {"Idx": 10,"Case": {}},
+            "Gene 4/AA": {"Idx": 11,"Case": {}},
+            "Gene 5/aa": {"Idx": 12,"Case": {}},
+            "Gene 5/aA": {"Idx": 13,"Case": {}},
+            "Gene 5/AA": {"Idx": 14,"Case": {}},
+
+        }
+        self.pull = {
+            "Entries": {}
+        }
+
+        self.grab_idx = 54
+
         sub_count = 1
         num = 1
-        grab_geno = {1: "aa", 2: "aA", 3: "AA"}.get(sub_count, "aa")
+        self.grab_geno = {1: "aa", 2: "aA", 3: "AA"}.get(sub_count, "aa")
         for x in range(54,68):
-            self.grab_cases[f"Gene {num}/{grab_geno}"]["Case"] = routing.get(f"Gene {num}/{grab_geno}").get("Case", {})
+            self.grab_cases[f"Gene {num}/{self.grab_geno}"]["Case"] = routing.get(f"Gene {num}/{self.grab_geno}").get("Case", {})
             sub_count += 1
             num += 1
 
             if sub_count == 3:
                 sub_count = 1
+        grab_cases_value = random.randint(0,14)
+        grabbed_case = {random.choice(list(self.grab_cases.items()))}
+        case = grabbed_case["Case"]
+        self.pull["Entries"] = self.routing["Pre-base Cases"][case]
+        foo = self.pull.get("Entries", {1})
+        bar = self.pull.get("Entries", {2})
+        baz = self.pull.get("Entries", {3})
+        print(f"Foo: {foo}, Bar: {bar}, Baz: {baz}")
+
+
+
 
 
 
