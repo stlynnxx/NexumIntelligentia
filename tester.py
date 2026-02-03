@@ -191,21 +191,36 @@ routing = {
 
 
 pre_bases = {
-                "Gene 1/aa": {(0.1, 0.3, 0.5)},
-                "Gene 1/aA": {(0.2, 0.4, 0.6)},
-                "Gene 1/AA": {(0.3, 0.6, 0.9)},
-                "Gene 2/aa": {(0.1, 0.2, 0.3)},
-                "Gene 2/aA": {(0.4, 0.5, 0.6)},
-                "Gene 2/AA": {(0.7, 0.8, 0.9)},
-                "Gene 3/aa": {(0.9, 0.1, 0.8)},
-                "Gene 3/aA": {(0.2, 0.7, 0.3)},
-                "Gene 3/AA": {(0.6, 0.4, 0.5)},
-                "Gene 4/aa": {(0.2,0.4,0.6)},
-                "Gene 4/aA": {(0.1,0.3,0.5)},
-                "Gene 4/AA": {(0.7,0.8,0.9)},
-                "Gene 5/aa": {(0.9, 0.8, 0.7)},
-                "Gene 5/aA": {(0.6, 0.5, 0.4)},
-                "Gene 5/AA": {(0.3, 0.2, 0.1)}
+                # Gene 1/aa
+                54: {(0.1, 0.3, 0.5)},
+                # Gene 1/aA
+                55: {(0.2, 0.4, 0.6)},
+                # Gene 1/AA
+                56: {(0.3, 0.6, 0.9)},
+                # Gene 2/aa
+                57: {(0.1, 0.2, 0.3)},
+                # Gene 2/aA
+                58: {(0.4, 0.5, 0.6)},
+                # Gene 2/AA
+                59: {(0.7, 0.8, 0.9)},
+                # Gene 3/aa
+                60: {(0.9, 0.1, 0.8)},
+                # Gene 3/aA
+                61: {(0.2, 0.7, 0.3)},
+                # Gene 3/AA
+                62: {(0.6, 0.4, 0.5)},
+                # Gene 4/aa
+                63: {(0.2,0.4,0.6)},
+                # Gene 4/aA
+                64: {(0.1,0.3,0.5)},
+                # Gene 4/AA
+                65: {(0.7,0.8,0.9)},
+                # Gene 5/aa
+                66: {(0.9, 0.8, 0.7)},
+                # Gene 5/aA
+                67: {(0.6, 0.5, 0.4)},
+                # Gene 5/AA
+                68: {(0.3, 0.2, 0.1)}
              }
 
 
@@ -375,48 +390,35 @@ class FrontalLobe:
             68: {},
 
         }
-        self.grab_cases = {
-            "Gene 1/aa": {"Idx": 0,"Case": {}},
-            "Gene 1/aA": {"Idx": 1,"Case": {}},
-            "Gene 1/AA": {"Idx": 2,"Case": {}},
-            "Gene 2/aa": {"Idx": 3,"Case": {}},
-            "Gene 2/aA": {"Idx": 4,"Case": {}},
-            "Gene 2/AA": {"Idx": 5,"Case": {}},
-            "Gene 3/aa": {"Idx": 6,"Case": {}},
-            "Gene 3/aA": {"Idx": 7,"Case": {}},
-            "Gene 3/AA": {"Idx": 8,"Case": {}},
-            "Gene 4/aa": {"Idx": 9,"Case": {}},
-            "Gene 4/aA": {"Idx": 10,"Case": {}},
-            "Gene 4/AA": {"Idx": 11,"Case": {}},
-            "Gene 5/aa": {"Idx": 12,"Case": {}},
-            "Gene 5/aA": {"Idx": 13,"Case": {}},
-            "Gene 5/AA": {"Idx": 14,"Case": {}},
+        self.grab_cases = []
 
-        }
-        self.pull = {
-            "Entries": {}
-        }
+
 
         self.grab_idx = 54
 
         sub_count = 1
         num = 1
         self.grab_geno = {1: "aa", 2: "aA", 3: "AA"}.get(sub_count, "aa")
+        key = f"Gene {num}/{self.grab_geno}"
         for x in range(54,68):
-            self.grab_cases[f"Gene {num}/{self.grab_geno}"]["Case"] = routing.get(f"Gene {num}/{self.grab_geno}").get("Case", {})
+            self.grab_cases.append(routing.get(key).get("Idx", {}))
             sub_count += 1
             num += 1
 
             if sub_count == 3:
                 sub_count = 1
-        grab_cases_value = random.randint(0,14)
-        grabbed_case = {random.choice(list(self.grab_cases.items()))}
-        case = grabbed_case["Case"]
-        self.pull["Entries"] = self.routing["Pre-base Cases"][case]
-        foo = self.pull.get("Entries", {1})
-        bar = self.pull.get("Entries", {2})
-        baz = self.pull.get("Entries", {3})
-        print(f"Foo: {foo}, Bar: {bar}, Baz: {baz}")
+
+        grabbed_idx = random.choice(self.grab_cases)
+        print(f"GRABBED IDX: {grabbed_idx}")
+        # Come back here
+        self.a, self.b, self.c = pre_bases[idx]
+
+        # foo = self.pull.get("Entries", {1})
+        # bar = self.pull.get("Entries", {2})
+        # baz = self.pull.get("Entries", {3})
+        # self.a, self.b, self.c = foo, bar, baz
+        avg = statistics.mean([self.a, self.b, self.c])
+        # print(f"Foo: {foo}, Bar: {bar}, Baz: {baz}")
 
 
 

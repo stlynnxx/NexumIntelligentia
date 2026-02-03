@@ -1358,3 +1358,11 @@ and honestly I think I might need to rework it a bit, I think there's some unnec
 done away with.
 
 One step at a time!
+
+2/3/2026-
+
+We simplified a bit of that pre base logic this morning and got past the biggest bug and am able to grab an idx
+and print it now. That means we're almost through the pre base calculations!
+
+As I have a lot that needs done today, this seems like a good place to stop, for now at least. I just wanted
+to make sure I was here at least a bit today, and we did make some progress, so!
