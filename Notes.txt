@@ -1366,3 +1366,19 @@ and print it now. That means we're almost through the pre base calculations!
 
 As I have a lot that needs done today, this seems like a good place to stop, for now at least. I just wanted
 to make sure I was here at least a bit today, and we did make some progress, so!
+
+2/4/2026-
+
+I've made some more progress this morning; as of yesterday I was getting a grabbed_idx but it was still a full entry
+but today I got it down to just the actual index number! Next I need to figure out the bug in the self.a,self.b,self.c
+section and then I'm nearly through this logic. I think I may move on to other things for today soon, however.
+
+It's not my most eloquent work, but I was able to get through the logic and print and avg!
+
+A sloppy win is still a win
+
+We came back for some more late night work and finished up the pre base logic so now
+we get varied, genetically determined responses to a given input.
+
+The next step is proto memory; inputs and responses should be serialized
+and then calculated into the augment.
