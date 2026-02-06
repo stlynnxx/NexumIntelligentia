@@ -1,6 +1,7 @@
 import random
 import statistics
-
+import json
+import os
 from GeneticEnginePOC import Allele
 
 
@@ -19,6 +20,7 @@ response_bank_two = {}
 import_bank = {}
 genome = {}
 pre_base = 0.0185185185
+
 
 
 routing = {
@@ -116,75 +118,12 @@ routing = {
             "Gene 5/aA": {"Idx": 67, "Genotypes": ("aA"), "Case": 58},
             # **
             "Gene 5/AA": {"Idx": 68, "Genotypes": ("AA"), "Case": 59},
+}
 
 
-            "Cases" : {
-                1: {"x": pre_base, "y": 3.0},
-                2: {"x": pre_base * 2, "y": 2.95, "base": ()},
-                3: {"x": pre_base * 3, "y": 2.90, "base": ()},
-                4: {"x": pre_base * 4, "y": 2.85},
-                5: {"x": pre_base * 5, "y": 2.80},
-                6: {"x": pre_base * 6, "y": 2.75, "base": ()},
-                7: {"x": pre_base * 7, "y": 2.70, "base": ()},
-                8: {"x": pre_base * 8, "y": 2.65, "base": ()},
-                9: {"x": pre_base * 9, "y": 2.60},
-                10: {"x": pre_base * 10, "y": 3.0},
-                11: {"x": pre_base * 11, "y": 2.95},
-                12: {"x": pre_base * 12, "y": 2.90},
-                13: {"x": pre_base * 13, "y": 2.85},
-                14: {"x": pre_base * 14, "y": 2.80},
-                15: {"x": pre_base * 15, "y": 2.75},
-                16: {"x": pre_base * 16, "y": 2.70},
-                17: {"x": pre_base * 17, "y": 2.65},
-                18: {"x": pre_base * 18, "y": 2.60},
-                19: {"x": pre_base * 19, "y": 3.0},
-                20: {"x": pre_base * 20, "y": 2.95},
-                21: {"x": pre_base * 21, "y": 2.90},
-                22: {"x": pre_base * 22, "y": 2.85},
-                23: {"x": pre_base * 23, "y": 2.80},
-                24: {"x": pre_base * 24, "y": 2.75},
-                25: {"x": pre_base * 25, "y": 2.70},
-                26: {"x": pre_base * 26, "y": 2.65},
-                27: {"x": pre_base * 27, "y": 2.60},
-                28: {"x": pre_base * 28, "y": 3.0},
-                29: {"x": pre_base * 29, "y": 2.95},
-                30: {"x": pre_base * 30, "y": 2.90},
-                31: {"x": pre_base * 31, "y": 2.85},
-                32: {"x": pre_base * 32, "y": 2.80},
-                33: {"x": pre_base * 33, "y": 2.75},
-                34: {"x": pre_base * 34, "y": 2.70},
-                35: {"x": pre_base * 35, "y": 2.65},
-                36: {"x": pre_base * 36, "y": 2.60},
-                37: {"x": pre_base * 37, "y": 3.0},
-                38: {"x": pre_base * 38, "y": 2.95},
-                39: {"x": pre_base * 39, "y": 2.90},
-                40: {"x": pre_base * 40, "y": 2.85},
-                41: {"x": pre_base * 41, "y": 2.80},
-                42: {"x": pre_base * 42, "y": 2.75, "base": ()},
-                43: {"x": pre_base * 43, "y": 2.70, "base": ()},
-                44: {"x": pre_base * 44, "y": 2.65, "base": ()},
-                45: {"x": pre_base * 45, "y": 2.60},
-                46: {"x": pre_base * 46, "y": 3.0, "base": ()},
-                47: {"x": pre_base * 47, "y": 2.95, "base": ()},
-                48: {"x": pre_base * 48, "y": 2.90, "base": ()},
-                49: {"x": pre_base * 49, "y": 2.85},
-                50: {"x": pre_base * 50, "y": 2.80},
-                51: {"x": pre_base * 51, "y": 2.75, "base": ()},
-                52: {"x": pre_base * 52, "y": 2.70, "base": ()},
-                53: {"x": pre_base * 53, "y": 2.65, "base": ()},
-                54: {"x": pre_base * 54, "y": 2.60},
-                # These cases are for the pre-base calculations.
-                # We'll fix the order in v1
-            },
-            "Pre-base Cases": {
-                55: {"Gene 1/aa", "Gene 2/aA", "Gene 3/AA"},
-                56: {"Gene 4/aA", "Gene 5/aa", "Gene 2/AA"},
-                57: {"Gene 1/AA", "Gene 3/aA", "Gene 4/aa"},
-                58: {"Gene 2/aa", "Gene 5/aA", "Gene 4/AA"},
-                59: {"Gene 3/aa", "Gene 1/aA", "Gene 5/AA"}
-            },
 
-            }
+
+
 
 
 
@@ -248,7 +187,7 @@ class CognitiveUnit:
         self.inputs = handoff['values']
         self.emits = []
         self.input = input
-        base, augment = base, augment
+        self.base, self.augment = base, augment
         self.cluster_size = 8
 
         self.caller(base, augment)
@@ -286,61 +225,64 @@ class FrontalLobe:
         self.a = Allele()
         self.importer()
         self.pre_base_val = self.pre_base()
+        self.returned_val = 1.0
+        # We are going to return a val from memory and mutiply the y value by the returned value.
+        # return val = recorded augment * 0.0010
 
-        self.case_dict = {1: {"x": self.pre_base_val, "y": 3.0},
-                          2: {"x": self.pre_base_val * 2, "y": 2.95, "base": ()},
-                          3: {"x": self.pre_base_val * 3, "y": 2.90, "base": ()},
-                          4: {"x": self.pre_base_val * 4, "y": 2.85},
-                          5: {"x": self.pre_base_val * 5, "y": 2.80},
-                          6: {"x": self.pre_base_val * 6, "y": 2.75, "base": ()},
-                          7: {"x": self.pre_base_val * 7, "y": 2.70, "base": ()},
-                          8: {"x": self.pre_base_val * 8, "y": 2.65, "base": ()},
-                          9: {"x": self.pre_base_val * 9, "y": 2.60},
-                          10: {"x": self.pre_base_val * 10, "y": 3.0},
-                          11: {"x": self.pre_base_val * 11, "y": 2.95},
-                          12: {"x": self.pre_base_val * 12, "y": 2.90},
-                          13: {"x": self.pre_base_val * 13, "y": 2.85},
-                          14: {"x": self.pre_base_val * 14, "y": 2.80},
-                          15: {"x": self.pre_base_val * 15, "y": 2.75},
-                          16: {"x": self.pre_base_val * 16, "y": 2.70},
-                          17: {"x": self.pre_base_val * 17, "y": 2.65},
-                          18: {"x": self.pre_base_val * 18, "y": 2.60},
-                          19: {"x": self.pre_base_val * 19, "y": 3.0},
-                          20: {"x": self.pre_base_val * 20, "y": 2.95},
-                          21: {"x": self.pre_base_val * 21, "y": 2.90},
-                          22: {"x": self.pre_base_val * 22, "y": 2.85},
-                          23: {"x": self.pre_base_val * 23, "y": 2.80},
-                          24: {"x": self.pre_base_val * 24, "y": 2.75},
-                          25: {"x": self.pre_base_val * 25, "y": 2.70},
-                          26: {"x": self.pre_base_val * 26, "y": 2.65},
-                          27: {"x": self.pre_base_val * 27, "y": 2.60},
-                          28: {"x": self.pre_base_val * 28, "y": 3.0},
-                          29: {"x": self.pre_base_val * 29, "y": 2.95},
-                          30: {"x": self.pre_base_val * 30, "y": 2.90},
-                          31: {"x": self.pre_base_val * 31, "y": 2.85},
-                          32: {"x": self.pre_base_val * 32, "y": 2.80},
-                          33: {"x": self.pre_base_val * 33, "y": 2.75},
-                          34: {"x": self.pre_base_val * 34, "y": 2.70},
-                          35: {"x": self.pre_base_val * 35, "y": 2.65},
-                          36: {"x": self.pre_base_val * 36, "y": 2.60},
-                          37: {"x": self.pre_base_val * 37, "y": 3.0},
-                          38: {"x": self.pre_base_val * 38, "y": 2.95},
-                          39: {"x": self.pre_base_val * 39, "y": 2.90},
-                          40: {"x": self.pre_base_val * 40, "y": 2.85},
-                          41: {"x": self.pre_base_val * 41, "y": 2.80},
-                          42: {"x": self.pre_base_val * 42, "y": 2.75, "base": ()},
-                          43: {"x": self.pre_base_val * 43, "y": 2.70, "base": ()},
-                          44: {"x": self.pre_base_val * 44, "y": 2.65, "base": ()},
-                          45: {"x": self.pre_base_val * 45, "y": 2.60},
-                          46: {"x": self.pre_base_val * 46, "y": 3.0, "base": ()},
-                          47: {"x": self.pre_base_val * 47, "y": 2.95, "base": ()},
-                          48: {"x": self.pre_base_val * 48, "y": 2.90, "base": ()},
-                          49: {"x": self.pre_base_val * 49, "y": 2.85},
-                          50: {"x": self.pre_base_val * 50, "y": 2.80},
-                          51: {"x": self.pre_base_val * 51, "y": 2.75, "base": ()},
-                          52: {"x": self.pre_base_val * 52, "y": 2.70, "base": ()},
-                          53: {"x": self.pre_base_val * 53, "y": 2.65, "base": ()},
-                          54: {"x": self.pre_base_val * 54, "y": 2.60},
+        self.case_dict = {1: {"x": self.pre_base_val, "y": 3.0 * self.returned_val},
+                          2: {"x": self.pre_base_val * 2, "y": 2.95 * self.returned_val, "base": ()},
+                          3: {"x": self.pre_base_val * 3, "y": 2.90 * self.returned_val, "base": ()},
+                          4: {"x": self.pre_base_val * 4, "y": 2.85 * self.returned_val},
+                          5: {"x": self.pre_base_val * 5, "y": 2.80 * self.returned_val},
+                          6: {"x": self.pre_base_val * 6, "y": 2.75 * self.returned_val, "base": ()},
+                          7: {"x": self.pre_base_val * 7, "y": 2.70 * self.returned_val, "base": ()},
+                          8: {"x": self.pre_base_val * 8, "y": 2.65 * self.returned_val, "base": ()},
+                          9: {"x": self.pre_base_val * 9, "y": 2.60 * self.returned_val},
+                          10: {"x": self.pre_base_val * 10, "y": 3.0 * self.returned_val},
+                          11: {"x": self.pre_base_val * 11, "y": 2.95 * self.returned_val},
+                          12: {"x": self.pre_base_val * 12, "y": 2.90 * self.returned_val},
+                          13: {"x": self.pre_base_val * 13, "y": 2.85 * self.returned_val},
+                          14: {"x": self.pre_base_val * 14, "y": 2.80 * self.returned_val},
+                          15: {"x": self.pre_base_val * 15, "y": 2.75 * self.returned_val},
+                          16: {"x": self.pre_base_val * 16, "y": 2.70 * self.returned_val},
+                          17: {"x": self.pre_base_val * 17, "y": 2.65 * self.returned_val},
+                          18: {"x": self.pre_base_val * 18, "y": 2.60 * self.returned_val},
+                          19: {"x": self.pre_base_val * 19, "y": 3.0 * self.returned_val},
+                          20: {"x": self.pre_base_val * 20, "y": 2.95 * self.returned_val},
+                          21: {"x": self.pre_base_val * 21, "y": 2.90 * self.returned_val},
+                          22: {"x": self.pre_base_val * 22, "y": 2.85 * self.returned_val},
+                          23: {"x": self.pre_base_val * 23, "y": 2.80 * self.returned_val},
+                          24: {"x": self.pre_base_val * 24, "y": 2.75 * self.returned_val},
+                          25: {"x": self.pre_base_val * 25, "y": 2.70 * self.returned_val},
+                          26: {"x": self.pre_base_val * 26, "y": 2.65 * self.returned_val},
+                          27: {"x": self.pre_base_val * 27, "y": 2.60 * self.returned_val},
+                          28: {"x": self.pre_base_val * 28, "y": 3.0 * self.returned_val},
+                          29: {"x": self.pre_base_val * 29, "y": 2.95 * self.returned_val},
+                          30: {"x": self.pre_base_val * 30, "y": 2.90 * self.returned_val},
+                          31: {"x": self.pre_base_val * 31, "y": 2.85 * self.returned_val},
+                          32: {"x": self.pre_base_val * 32, "y": 2.80 * self.returned_val},
+                          33: {"x": self.pre_base_val * 33, "y": 2.75 * self.returned_val},
+                          34: {"x": self.pre_base_val * 34, "y": 2.70 * self.returned_val},
+                          35: {"x": self.pre_base_val * 35, "y": 2.65 * self.returned_val},
+                          36: {"x": self.pre_base_val * 36, "y": 2.60 * self.returned_val},
+                          37: {"x": self.pre_base_val * 37, "y": 3.0 * self.returned_val},
+                          38: {"x": self.pre_base_val * 38, "y": 2.95 * self.returned_val},
+                          39: {"x": self.pre_base_val * 39, "y": 2.90 * self.returned_val},
+                          40: {"x": self.pre_base_val * 40, "y": 2.85 * self.returned_val},
+                          41: {"x": self.pre_base_val * 41, "y": 2.80 * self.returned_val},
+                          42: {"x": self.pre_base_val * 42, "y": 2.75 * self.returned_val, "base": ()},
+                          43: {"x": self.pre_base_val * 43, "y": 2.70 * self.returned_val, "base": ()},
+                          44: {"x": self.pre_base_val * 44, "y": 2.65 * self.returned_val, "base": ()},
+                          45: {"x": self.pre_base_val * 45, "y": 2.60 * self.returned_val},
+                          46: {"x": self.pre_base_val * 46, "y": 3.0 * self.returned_val, "base": ()},
+                          47: {"x": self.pre_base_val * 47, "y": 2.95 * self.returned_val, "base": ()},
+                          48: {"x": self.pre_base_val * 48, "y": 2.90 * self.returned_val, "base": ()},
+                          49: {"x": self.pre_base_val * 49, "y": 2.85 * self.returned_val},
+                          50: {"x": self.pre_base_val * 50, "y": 2.80 * self.returned_val},
+                          51: {"x": self.pre_base_val * 51, "y": 2.75 * self.returned_val, "base": ()},
+                          52: {"x": self.pre_base_val * 52, "y": 2.70 * self.returned_val, "base": ()},
+                          53: {"x": self.pre_base_val * 53, "y": 2.65 * self.returned_val, "base": ()},
+                          54: {"x": self.pre_base_val * 54, "y": 2.60 * self.returned_val},
 
                           # final_base = y * x, x = base * case
 
@@ -358,7 +300,9 @@ class FrontalLobe:
 
         self.baser()
         self.augment = self.augmenter()
+        self.cu = CognitiveUnit(self.final_base, self.augment)
         self.cu_interface()
+        self.memory_commit()
 
         # cb = CognitiveBank()
 
@@ -374,8 +318,8 @@ class FrontalLobe:
             gene_count += 1
         # print(f"(Tester)Import: {import_bank}")
     def cu_interface(self):
-        cu = CognitiveUnit(self.final_base,self.augment)
-        self.emit_avg = cu.emits_avg
+
+        self.emit_avg = self.cu.emits_avg
         print(f"RESPONSE: {self.emit_avg}")
     def pre_base(self):
         # This will need to get the cases values from routing idx entries 54-68
@@ -474,6 +418,25 @@ class FrontalLobe:
         aug_five = float(case_five_x) * float(self.case_five_y)
         self.augment = statistics.fmean([aug_one, aug_two, aug_three, aug_four, aug_five])
         return self.augment
+    def memory_commit(self):
+        print(f"return: {self.returned_val}")
+        passer = []
+        entry = {f"Input: {self.cu.input}": {"Response": self.cu.emits_avg, "Base": self.cu.base, "Augment": self.cu.augment}}
+        try:
+            with open("memory_page.json", "r") as f:
+                passer = json.load(f)
+        except(FileNotFoundError, json.decoder.JSONDecodeError):
+            passer = []
+        passer.append(entry)
+        if self.cu.input in passer:
+            passer[self.cu.input]["Augment"] = self.returned_val
+            self.returned_val *= 0.0010
+            print(f"return2: {self.returned_val}")
+
+        with open("memory_page.json", "w") as f:
+            json.dump(passer, f, indent=2, sort_keys=True)
+
+
 class CognitiveBank(FrontalLobe):
     # For the POC design we want 64 units overall in the bank,
     # with 32 per vault.

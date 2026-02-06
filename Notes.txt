@@ -1382,3 +1382,10 @@ we get varied, genetically determined responses to a given input.
 
 The next step is proto memory; inputs and responses should be serialized
 and then calculated into the augment.
+
+2/5/2026-
+Today we set up the json proto memory file and started fleshing out the logic for the return val.
+I'm tired and headachey so I probably won't journal too much today.
+
+We need to mess with the order of memory vs baser so that the returned value can actually be used in the maths.
+Also the if self.cu.input in passer loop doesn't seem to be triggering. Yet!
