@@ -2,6 +2,7 @@ import random
 import statistics
 import json
 import os
+import datetime
 from GeneticEnginePOC import Allele
 
 
@@ -419,22 +420,32 @@ class FrontalLobe:
         self.augment = statistics.fmean([aug_one, aug_two, aug_three, aug_four, aug_five])
         return self.augment
     def memory_commit(self):
-        print(f"return: {self.returned_val}")
-        passer = []
-        entry = {f"Input: {self.cu.input}": {"Response": self.cu.emits_avg, "Base": self.cu.base, "Augment": self.cu.augment}}
+        print(f"Mem Commit : Return: {self.returned_val}")
+        passer = {}
+
+        time = datetime.datetime.now()
+        key = f"Input: {self.cu.input} @ {time}"
+        entry = {"Response": self.cu.emits_avg, "Base": self.final_base, "Augment": self.augment}
+        print(f"Key: {key}")
         try:
             with open("memory_page.json", "r") as f:
                 passer = json.load(f)
+                print(f"Len: {len(passer)}")
         except(FileNotFoundError, json.decoder.JSONDecodeError):
-            passer = []
-        passer.append(entry)
-        if self.cu.input in passer:
-            passer[self.cu.input]["Augment"] = self.returned_val
+            print("Except logic")
+            passer = {}
+
+        passer[key] = entry
+        with open("memory_page.json", "w") as f:
+            json.dump(passer, f, indent=2, sort_keys=True)
+
+        if key in passer:
+            # print(f"Aug: {passer[key]["Augment"]}")
+            self.returned_val = passer[key]["Augment"]
             self.returned_val *= 0.0010
             print(f"return2: {self.returned_val}")
 
-        with open("memory_page.json", "w") as f:
-            json.dump(passer, f, indent=2, sort_keys=True)
+
 
 
 class CognitiveBank(FrontalLobe):

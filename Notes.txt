@@ -1389,3 +1389,9 @@ I'm tired and headachey so I probably won't journal too much today.
 
 We need to mess with the order of memory vs baser so that the returned value can actually be used in the maths.
 Also the if self.cu.input in passer loop doesn't seem to be triggering. Yet!
+
+2/8/2026-
+
+Tonight we worked out most of the flaws in memory commit. We have it commiting each input including repeats
+by adding a datetime tag to the input title and we get a return value based on the aug now. Next we need to
+implement the return value altering the calculations in repeated values only.
