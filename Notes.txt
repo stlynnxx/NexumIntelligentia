@@ -1395,3 +1395,48 @@ Also the if self.cu.input in passer loop doesn't seem to be triggering. Yet!
 Tonight we worked out most of the flaws in memory commit. We have it commiting each input including repeats
 by adding a datetime tag to the input title and we get a return value based on the aug now. Next we need to
 implement the return value altering the calculations in repeated values only.
+
+2/10/2026-
+
+I'm just playing around a bit before bed since I'm gonna be away for a bit and I changed
+how the returned_val is calculated.
+
+I think the response factor threshold should be set at 4000 based on what it's returning
+right now.
+
+2/15/2026-
+
+I'm just dipping my toes back in after a few days away; with the size and complexity the project
+has grown to coming back after time away is sometimes something of a task, so I'm just
+messing around with some simple stuff. I wrote some dead simple preference logic; a method
+is ran and a flag is checked if the response is above a set amount and if the flag is set
+then a favor buff is applied.
+
+This isn't even the extent of what I want the POC to implement let alone v1, it was really
+just a way to get working again.
+
+I seperated out the return check into it's own method and built a simple favor check method
+as well; this is much cleaner than doing it all in memory_commit. I had to play around in the
+init a bit to set it all up but I was able to and it seems to be executing as intended.
+
+The response check function checks to see if the input is a repeated input and if so takes
+that into consideration in the response, more or less. However with that functioning I am
+now seeing that I need to have more nuance in the encoded input as many different ascii inputs
+are being encoded to the same value and being treated as repeated inputs even though they are
+fresh.
+
+All a part of the process, really.
+
+2/19/2026-
+
+So far today we've rewritten both encode and process within Hippocampus in order to make
+them save cleanly and much more simply. Now we should be able to structure this into making
+sure that repeated decimal values from different ascii inputs aren't an issue!
+
+Already looking because of these changes we broke some stuff in the downstream CU logic
+but really that's to be expected and nothing that can't be figured out.
+
+I'm just thinking that I might save that for tomorrow as I have other things to do today
+and it's approaching noon. Or maybe later!
+
+It's good to be back.

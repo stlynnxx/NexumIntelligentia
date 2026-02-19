@@ -21,9 +21,6 @@ response_bank_two = {}
 import_bank = {}
 genome = {}
 pre_base = 0.0185185185
-
-
-
 routing = {
            "Gene Pair 1&2/1": {"Idx": 0,"Genotypes": ("AA","AA"), "Case": 1},
            "Gene Pair 1&2/2": {"Idx": 1,"Genotypes": ("aa", "AA"), "Case": 2},
@@ -121,15 +118,6 @@ routing = {
             "Gene 5/AA": {"Idx": 68, "Genotypes": ("AA"), "Case": 59},
 }
 
-
-
-
-
-
-
-
-
-
 pre_bases = {
                 # Gene 1/aa
                 54: {(0.1, 0.3, 0.5)},
@@ -162,21 +150,7 @@ pre_bases = {
                 # Gene 5/AA
                 68: {(0.3, 0.2, 0.1)}
              }
-
-
-
-
-
-
-
-
-
-
-
-
 # final_base = y * x, x = base * case
-
-
 
 # The base value should be genetically determined and include some sort of noise signal factor in the determintation
 # Augment should be more shaped by experience.
@@ -212,6 +186,10 @@ class CognitiveUnit:
 
 class FrontalLobe:
     def __init__(self):
+        self.temp_passer = {}
+
+        self.favor_key = 0
+        self.favor_buff = 1.5
 
         self.pre_bases = {}
         self.grab_geno = ""
@@ -295,20 +273,17 @@ class FrontalLobe:
                           58: {"Gene 2/aa", "Gene 5/aA", "Gene 4/AA"},
                           59: {"Gene 3/aa", "Gene 1/aA", "Gene 5/AA"}
                           }
-
-
-
-
         self.baser()
         self.augment = self.augmenter()
         self.cu = CognitiveUnit(self.final_base, self.augment)
+        self.time = datetime.datetime.now()
+        self.key = f"Input: {self.cu.input} @ {self.time}"
         self.cu_interface()
         self.memory_commit()
+        self.return_check()
+        self.favor_check()
 
         # cb = CognitiveBank()
-
-
-
 
     def importer(self):
         self.import_bank = self.a.export()
@@ -318,10 +293,11 @@ class FrontalLobe:
             self.genotypes = self.import_bank[f'Gene {gene_count}']['Genotype']
             gene_count += 1
         # print(f"(Tester)Import: {import_bank}")
-    def cu_interface(self):
 
+    def cu_interface(self):
         self.emit_avg = self.cu.emits_avg
         print(f"RESPONSE: {self.emit_avg}")
+
     def pre_base(self):
         # This will need to get the cases values from routing idx entries 54-68
         # and then pick one at "random" (to be genetically determined later)
@@ -335,11 +311,7 @@ class FrontalLobe:
         self.grab_cases = []
         self.grab_dict = {}
         self.grabs = []
-
-
-
         self.grab_idx = 54
-
         sub_count = 1
         num = 1
         self.grab_geno = ""
@@ -350,8 +322,6 @@ class FrontalLobe:
             print(f"Key Check: {self.key}")
             self.grab_cases.append(routing.get(self.key))
             sub_count += 1
-
-
             if sub_count == 4:
                 sub_count = 1
                 num += 1
@@ -364,25 +334,11 @@ class FrontalLobe:
         self.a = self.grabs[0]
         self.b = self.grabs[1]
         self.c = self.grabs[2]
-
         self.avg = statistics.mean([self.a, self.b, self.c])
-
-
         print(f"**Avg: {self.avg}")
         return self.avg
 
-
-
-
-
-
-
-
-
     def baser(self):
-
-
-
         self.case_one = routing.get("Gene Pair 3&4/1", {}).get("Case", {})
         self.case_two = routing.get("Gene Pair 1&3/2", {}).get("Case", {})
         self.case_three = routing.get("Gene Pair 2&4/3", {}).get("Case", {})
@@ -423,10 +379,10 @@ class FrontalLobe:
         print(f"Mem Commit : Return: {self.returned_val}")
         passer = {}
 
-        time = datetime.datetime.now()
-        key = f"Input: {self.cu.input} @ {time}"
+
+        # key = f"Input: {self.cu.input} @ {time}"
         entry = {"Response": self.cu.emits_avg, "Base": self.final_base, "Augment": self.augment}
-        print(f"Key: {key}")
+        print(f"Key: {self.key}")
         try:
             with open("memory_page.json", "r") as f:
                 passer = json.load(f)
@@ -434,17 +390,37 @@ class FrontalLobe:
         except(FileNotFoundError, json.decoder.JSONDecodeError):
             print("Except logic")
             passer = {}
-
-        passer[key] = entry
+        self.temp_passer = passer
+        passer[self.key] = entry
         with open("memory_page.json", "w") as f:
             json.dump(passer, f, indent=2, sort_keys=True)
 
-        if key in passer:
-            # print(f"Aug: {passer[key]["Augment"]}")
-            self.returned_val = passer[key]["Augment"]
-            self.returned_val *= 0.0010
-            print(f"return2: {self.returned_val}")
 
+    def return_check(self):
+
+        if self.key in self.temp_passer:
+            print("Repeat Found")
+            # print(f"Aug: {passer[key]["Augment"]}")
+            self.returned_root_one = self.temp_passer[self.key]["Augment"]
+            self.returned_root_two = self.temp_passer[self.key]["Response"]
+            self.returned_val = self.returned_root_one + self.returned_root_two
+            print(f"return0: {self.returned_val}")
+            self.returned_val *= 0.010
+            print(f"return1: {self.returned_val}")
+
+        else:
+            print("Fresh input")
+            pass
+
+    def favor_check(self):
+        if self.returned_val >= 4200:
+            self.favor_key = 1
+            print("Favor Key 1")
+        else:
+            self.favor_key = 0
+            print("Favor Key 0")
+        if self.favor_key == 1:
+            self.returned_val *= self.favor_buff
 
 
 
@@ -467,28 +443,17 @@ class CognitiveBank(FrontalLobe):
         size = size
         for x in range(size):
             FrontalLobe.cu.Node()
-
-
-
-
         # print(f"Routing Print Check: Gene One: {self.gene_1}, Gene Two: {self.gene_2} 3: {self.gene_3}, 4: {self.gene_4}, 5: {self.gene_5}")
-
-
-
-
-
 
 class Hippocampus:
     def __init__(self):
+        self.vars = {}
         self.string_decimal_list = []
         self.binary_idx = 0
         # self.process()
         self.encode()
         # self.second_process()
         self.process()
-
-
-
     # def second_process(self):
         # for val in handoff['store']['String Decimal List']:
             # print(f"Second Process Print: {val}")
@@ -497,32 +462,26 @@ class Hippocampus:
             # avg_set = [val]
         # averaged = statistics.mean(avg_set)
         # print(averaged)
+
+
     def encode(self):
         user_in = input("Input: ")
         input_type = type(user_in)
         for char in user_in:
             self.string_decimal_list.append(ord(char))
         handoff["store"]["Input Type"]= input_type
-        # handoff['store']["String Decimal List"] = self.string_decimal_list
-        self.string_decimal_list = [ord(char) for char in user_in]
-        for val, char in enumerate(self.string_decimal_list):
-            handoff['values'].append(char)
-        # print(f"HANDOFF STORE: {handoff['store']['String Decimal List']}")
+        handoff["values"].append(self.string_decimal_list)
+
+
 
     def process(self):
-        print_count = 1
-        for num in handoff['values']:
-            # print(f"Values: {handoff['values']}")
-            # print(f"Process Print {print_count}: {num}")
-            if 48 <= num < 53:
-                # print(f'Num: {num}')
-                handoff['binaries'][f'binary idx {num}'] = 0
-                print_count += 1
-            elif 53 <= num < 58:
-                # print(f'Num: {num}')
-                handoff['binaries'][f'binary idx {num}'] = 1
-                print_count += 1
-            # print(f'---final: {handoff['binaries']}')
+        for idx, value in enumerate(handoff["values"]):
+            name = f"bar{idx}"
+            self.vars[name] = value
+
+
+
+
 
 
 if __name__ == "__main__":
