@@ -1440,3 +1440,29 @@ I'm just thinking that I might save that for tomorrow as I have other things to 
 and it's approaching noon. Or maybe later!
 
 It's good to be back.
+
+2/21/2026-
+Today's work so far has been done in NexumNTL and, although that falls under the EclecticAI
+umbrella, it is a separate repo with it's own journal. I just wanted to add this tidbit so
+that the overall forward progress can be reflected!
+
+There, I journaled in the NexumNTL journal and it didn't even hurt.
+
+Anyway..
+
+2/25/26-
+
+Tonight I'm mostly getting caught back up op where I left off at the last time I was here;
+I intend to be spending some more time here in the coming future. I've been working on
+other EclecticAI related things while I was gone at least!
+
+Right now we're getting an error from within the CU logic for float(input) being a list
+by the time it makes it's way there, so that's where we need to pick back up on for the
+forward progress here.
+
+I just can't promise I'll figure it out tonight as I'm already getting tired.
+
+I'll at least push the journal update to the repo tonight if nothing else.
+
+I lied, I figured that bug out and now I'm staring at my screen sternly over the next one;
+self.emits seems to be empty whenever called.

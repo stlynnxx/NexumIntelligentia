@@ -13,7 +13,7 @@ from GeneticEnginePOC import Allele
 
 
 handoff = {"store": {"Value Amount": (), "Input Type": "", "String Decimal List": ()},
-           "values": [],
+           "values": {},
            "binaries": {}
            }
 response_bank_one = {}
@@ -161,12 +161,18 @@ class CognitiveUnit:
         self.input = 0
         self.inputs = handoff['values']
         self.emits = []
-        self.input = input
+        self.input = []
         self.base, self.augment = base, augment
         self.cluster_size = 8
 
         self.caller(base, augment)
         self.emits_avg = statistics.mean(self.emits)
+
+    def caller(self, base, augment):
+        for i in self.inputs:
+            self.input = i
+            self.emits.append(self.node(self.input[i], base, augment))
+
 
     def node(self, input, base, augment):
         input = input
@@ -178,10 +184,6 @@ class CognitiveUnit:
         val = float(base) / float(input)
         emit = float(augment) * val
         return emit
-    def caller(self, base, augment):
-        for i in self.inputs:
-            self.input = i
-            self.emits.append(self.node(self.input, base, augment))
 
 
 class FrontalLobe:
@@ -470,7 +472,9 @@ class Hippocampus:
         for char in user_in:
             self.string_decimal_list.append(ord(char))
         handoff["store"]["Input Type"]= input_type
-        handoff["values"].append(self.string_decimal_list)
+        handoff["store"]["values"] = self.string_decimal_list
+        print(f"Encode print: {handoff["values"]}")
+
 
 
 
