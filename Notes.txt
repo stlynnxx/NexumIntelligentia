@@ -1466,3 +1466,16 @@ I'll at least push the journal update to the repo tonight if nothing else.
 
 I lied, I figured that bug out and now I'm staring at my screen sternly over the next one;
 self.emits seems to be empty whenever called.
+
+2/28/2026-
+
+It's pretty late/early depending on your perspective and i'm sleepy so
+I won't be doing too much here tonight but I was able to figure out the issue
+with self.emits that I had left off on before, so, progress!
+
+I've been working on NexumNTL in it's own repo so, even when I'm not
+in the main codebase, I'm still working on things. That's just the way
+things are looking like at the moment. I did just want to be in here a bit
+tonight, though.
+
+

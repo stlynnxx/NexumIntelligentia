@@ -157,21 +157,20 @@ pre_bases = {
 # Emit is the result.
 class CognitiveUnit:
     def __init__(self, base, augment):
-
-        self.input = 0
-        self.inputs = handoff['values']
+        self.inputs = []
+        self.inputs = handoff['store']['values']
         self.emits = []
         self.input = []
         self.base, self.augment = base, augment
-        self.cluster_size = 8
+        # self.cluster_size = 8
 
         self.caller(base, augment)
         self.emits_avg = statistics.mean(self.emits)
 
     def caller(self, base, augment):
-        for i in self.inputs:
-            self.input = i
-            self.emits.append(self.node(self.input[i], base, augment))
+        for i in range(len(self.inputs)):
+            self.emitted = self.node(self.inputs[i], base, augment)
+            self.emits.append(self.emitted)
 
 
     def node(self, input, base, augment):
