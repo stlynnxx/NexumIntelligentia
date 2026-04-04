@@ -1478,4 +1478,19 @@ in the main codebase, I'm still working on things. That's just the way
 things are looking like at the moment. I did just want to be in here a bit
 tonight, though.
 
+4/4/2026-
+
+2/28/2026 is the last date whenever I journaled in here, and the first date I started working
+on the C version of NexumNTL. I was pretty much at a point here where I needed Nexum in order
+to continue work lest I just be building technical debt as I went. I'm back today to integrate the
+Source Generator and Lexer for NexumNTL! The Parser is still being built but the SG and Lexer
+are unpolished but working and I miss being in here so here I am. I had to make a seperate version
+of Nexum from the github repo line that doesn't take CLI input and replaced that with the
+input from the agent. I got ctypes wired up and NexumNTL_int integrated and generating a formatted
+.nex file! I'm having some issues with the data being passed but it will be small beans to be fixed
+and I believe the issues are Python side and not C side, so. While I do need to keep
+up momentum on the parser, I will be back in here increasingly.
+
+Exciting times!!!
+
 

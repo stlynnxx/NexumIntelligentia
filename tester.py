@@ -2,6 +2,7 @@ import random
 import statistics
 import json
 import os
+import ctypes
 import datetime
 from GeneticEnginePOC import Allele
 
@@ -10,6 +11,18 @@ from GeneticEnginePOC import Allele
 
 
 
+# Loading the NexumNTL shared library
+lib_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../Nexum_Int/libnexum.so")
+nexum = ctypes.CDLL(lib_path)
+
+# Setting up triggering the Source Generator
+nexum.sgRun.argtypes = [
+            ctypes.c_char_p, # path
+            ctypes.c_char_p, # Memkey
+            ctypes.c_int, # assoc Count
+            ctypes.c_char_p # assocs
+        ]
+nexum.sgRun.restype = None
 
 
 handoff = {"store": {"Value Amount": (), "Input Type": "", "String Decimal List": ()},
@@ -381,9 +394,24 @@ class FrontalLobe:
         passer = {}
 
 
-        # key = f"Input: {self.cu.input} @ {time}"
+        key = f"Input: {self.cu.input} @ {datetime.time}"
         entry = {"Response": self.cu.emits_avg, "Base": self.final_base, "Augment": self.augment}
         print(f"Key: {self.key}")
+        passer = {key: entry}
+
+        # This is where we will need to be integrating the C code
+        path = b"test_int.nex"
+        memKey = key.encode()
+        associations = str(entry).encode()
+
+        nexum.sgRun(path, memKey, 3, associations)
+
+
+
+
+
+
+
         try:
             with open("memory_page.json", "r") as f:
                 passer = json.load(f)
