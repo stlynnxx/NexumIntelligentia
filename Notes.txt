@@ -1493,4 +1493,16 @@ up momentum on the parser, I will be back in here increasingly.
 
 Exciting times!!!
 
+5/6/2026-
+
+I'm back in here reading over some code; we should make genetic profiles persistent
+
+5/7/2026-
+
+Today I came in here to follow up on that note from yesterday, and just because I miss being in here, personally, so I picked
+up there. We set up the geneticprofiler method in order to take the imported genetic profile from the genetics engine and
+save it in a .nex file. we got the bones set up and it ran, fired the compiler, and created the geneticprofile.nex file,
+but the data is recorded as null, so, I gotta figure that out next. I suspect it's to do with my creative handling of the
+dictionary and I may need to find an alternative path forward. That being said, my plate is quite full right now, and I
+need to spend some time on other things for a bit today, so. That's where I'll pick back up at!
 
