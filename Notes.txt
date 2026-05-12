@@ -1506,3 +1506,15 @@ but the data is recorded as null, so, I gotta figure that out next. I suspect it
 dictionary and I may need to find an alternative path forward. That being said, my plate is quite full right now, and I
 need to spend some time on other things for a bit today, so. That's where I'll pick back up at!
 
+A thought- we should modularize memory commit
+
+5/12/2026-
+
+So far this morning I've gone into memory commit and made path a parameter and setup two different paths and a small block of if statements
+to decide between them based on a nexcode flag.
+
+I think I'd like to set up argparse in tester.py so that recording and reloading genetic profiles can be optional arguments, making for the
+possibility of running off of a fresh profile and saving it to file, running off of a reloaded profile from the genetics file, or running off of
+a fresh genetic profile and not commiting it to the file.
+
+The {path_in} trick needs to be figure out still

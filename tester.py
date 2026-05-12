@@ -4,7 +4,19 @@ import json
 import os
 import ctypes
 import datetime
+import argparse
+import sys
+
 from GeneticEnginePOC import Allele
+
+# Setting up argparse
+
+parser = argparse.ArgumentParser("Eclectic Intelligence")
+parser.add_argument("--p", help="Stores genetic profile to geneticprofile.nex")
+parser.add_argument("--r", help="Loads previously saved genetic profile from geneticprofile.nex")
+args = parser.parse_args()
+sys.stdin = open('/dev/tty')
+
 
 # Loading the NexumNTL shared library
 lib_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../Nexum_Int/libnexum.so")
@@ -216,6 +228,12 @@ class FrontalLobe:
         self.returned_val = 1.0
         # We are going to return a val from memory and mutiply the y value by the returned value.
         # return val = recorded augment * 0.0010
+        if args.p:
+            nexcode_flag = True # Used for routing within the if blocks for calling memory commit
+        if args.p != True:
+            nexcode_flag = False
+        nex_path = b"test_int.nex" # The current working path for the .nex dump
+        genetic_path = b"geneticprofile.nexc" # The current working path for the genetic profile in nexcode
 
         self.case_dict = {1: {"x": self.pre_base_val, "y": 3.0 * self.returned_val},
                           2: {"x": self.pre_base_val * 2, "y": 2.95 * self.returned_val, "base": ()},
@@ -288,7 +306,10 @@ class FrontalLobe:
         self.time = datetime.datetime.now()
         self.key = f"Input: {self.cu.input} @ {self.time}"
         self.cu_interface()
-        self.memory_commit()
+        if nexcode_flag == True:
+            self.memory_commit(genetic_path)
+        elif nexcode_flag == False:
+            self.memory_commit(nex_path)
         self.return_check()
         self.favor_check()
 
@@ -310,7 +331,7 @@ class FrontalLobe:
 
     def geneticprofiler(self):
         self.agent_id = ""
-        path = b"geneticprofile.nex"
+        path = b"geneticprofile.nexc"
         memKey = self.agent_id.encode()
         assocs = self.genotypes["Genes"]
         associations = str(assocs).encode()
@@ -400,7 +421,7 @@ class FrontalLobe:
         aug_five = float(case_five_x) * float(self.case_five_y)
         self.augment = statistics.fmean([aug_one, aug_two, aug_three, aug_four, aug_five])
         return self.augment
-    def memory_commit(self):
+    def memory_commit(self, path_in):
         print(f"Mem Commit : Return: {self.returned_val}")
         passer = {}
 
@@ -411,7 +432,7 @@ class FrontalLobe:
         passer = {key: entry}
 
         # This is where we will need to be integrating the C code
-        path = b"test_int.nex"
+        path = b"{path_in}"
         memKey = key.encode()
         associations = str(entry).encode()
 
