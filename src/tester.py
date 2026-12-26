@@ -207,8 +207,8 @@ class FrontalLobe:
             nexcode_flag = True # Used for routing within the if blocks for calling memory commit
         if args.p != True:
             nexcode_flag = False
-        nex_path = b"test_int.nex" # The current working path for the .nex dump
-        genetic_path = b"geneticprofile.nexc" # The current working path for the genetic profile in nexcode
+        nex_path = b"test_int.nex"  # The current working path for the .nex dump
+        genetic_path = b"geneticprofile.nexc"  # The current working path for the genetic profile in nexcode
 
         self.case_dict = {1: {"x": self.pre_base_val, "y": 3.0 * self.returned_val},
                           2: {"x": self.pre_base_val * 2, "y": 2.95 * self.returned_val, "base": ()},

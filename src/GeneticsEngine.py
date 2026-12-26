@@ -1291,16 +1291,12 @@ class AlleleInterface:
         self.punnet_export_genome = {}
         self.pheno_export = {}
         #self.exported_genome = {}
-
-
         self.phenos = ["eye_color", "hair_color", "height", "birth_weight", "sex"]
         for pheno in self.phenos:
             self.alleles[pheno] = Allele(pheno)
-            # Here we should trigger exporter to grab the values which will set the pheno expressions and hand them over to
-            # The ReproductionEngine
             self.pheno_export = allele.export_dict
-            self.pheno_export = self.export()
-            return
+            self.pheno_export[pheno] = self.export()
+        return self.pheno_export
 
 
 

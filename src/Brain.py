@@ -1,16 +1,27 @@
 import statistics
-import GeneticsEngine
+from getopt import error
+
 import ReproductionEngine
+import StaticGenerator
 from dataclasses import dataclass
 import math
 import random
 import sys, termios, tty
 
-reproduction = ReproductionEngine.Reproduction()
+
 
 # We need to abstract dopamine
 class Brain:
     def __init__(self):
+        neurogenesis_flag = 0
+        reproduction_flag = 0
+        self.brain_init()
+        neuro_ret = self.neurogenesis(neurogenesis_flag, reproduction_flag)
+        if neuro_ret != 0:
+            error("Neurogenesis error")
+            exit(1)
+
+    def brain_init(self):
         active_network = CognitiveNetwork()
         self.cerebrum = self.Cerebrum()
         self.frontal_lobe = self.Frontal_Lobe()
@@ -21,10 +32,26 @@ class Brain:
         self.pons = self.Pons()
         self.midbrain = self.Midbrain()
         self.dopamine = self.Dopamine()
-
-    def neurogenesis(self):
+    def neurogenesis(self, neurogensis_flag, reproduction_flag):
         # This will receive the incoming genetic profile and use the parameters to spin up the neural net.
         # The genetic profile should by default in all agnets contain the various bitfield templates.
+        match neurogensis_flag:
+            case 0:
+                # neurogenesis from generated genetic profile
+                if (reproduction_flag == 0):
+                    # genetic profile comes from reproductive process
+                    # we need to import parental genomes to be passed to Reproduction
+                    ReproductionEngine.BipotentialGonad
+                    reproduction = ReproductionEngine.Reproduction(maternal_genome, paternal_genome)
+                elif (reproduction_flag == 1):
+                    # genetic profile is generated fresh
+
+            case 1:
+                # neurogenesis from imported genetic profile
+                pass
+            case _:
+                pass
+
 
 
     def cerebrum(self):

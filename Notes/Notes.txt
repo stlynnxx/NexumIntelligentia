@@ -1532,5 +1532,13 @@ I'd at least make a small entry in here.
 First I should establish where to build from for sure and what can go, as I have different versions and attempts
 at things located in this repo. Then I need to see where i'm at, what I have, and where I need to go next.
 
+12/26/2026-
+
+I've actually done a bit of work in here today, breaking ground in the init process a bit. I've accounted for
+generating a genetic profile from reproduction and without reproduction, including foundational work for generating from
+an imported genetic profile. I did a bit of work on these paths, trying to leverage as much existing code as possible.
+
+Progress is progress!
+
 
 
