@@ -40,6 +40,8 @@ class Node:
     augment: float
     emit: float = 0.0
 
+
+# CUs are being rewritten in C
 class CognitiveUnit:
     def __init__(self, emit_entropy, augment, size=100):
         self.Nodes = []

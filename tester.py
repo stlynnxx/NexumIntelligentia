@@ -11,10 +11,11 @@ from GeneticEnginePOC import Allele
 
 # Setting up argparse
 
-parser = argparse.ArgumentParser("Eclectic Intelligence")
-parser.add_argument("--p", help="Stores genetic profile to geneticprofile.nex")
-parser.add_argument("--r", help="Loads previously saved genetic profile from geneticprofile.nex")
-args = parser.parse_args()
+#parser = argparse.ArgumentParser("Eclectic Intelligence")
+#parser.add_argument("--p", help="Stores genetic profile to geneticprofile.nex")
+#parser.add_argument("--r", help="Loads previously saved genetic profile from geneticprofile.nex")
+#args = parser.parse_args()
+
 sys.stdin = open('/dev/tty')
 
 
@@ -176,32 +177,6 @@ pre_bases = {
 # The base value should be genetically determined and include some sort of noise signal factor in the determintation
 # Augment should be more shaped by experience.
 # Emit is the result.
-class CognitiveUnit:
-    def __init__(self, base, augment):
-        self.inputs = []
-        self.inputs = handoff['store']['values']
-        self.emits = []
-        self.input = []
-        self.base, self.augment = base, augment
-        # self.cluster_size = 8
-
-        self.caller(base, augment)
-        self.emits_avg = statistics.mean(self.emits)
-    def caller(self, base, augment):
-        for i in range(len(self.inputs)):
-            self.emitted = self.node(self.inputs[i], base, augment)
-            self.emits.append(self.emitted)
-    def node(self, input, base, augment):
-        input = input
-
-        base = base
-        augment = augment
-        if input == 0:
-            return 0
-        val = float(base) / float(input)
-        emit = float(augment) * val
-        return emit
-
 
 class FrontalLobe:
     def __init__(self):
@@ -541,11 +516,6 @@ class Hippocampus:
         for idx, value in enumerate(handoff["values"]):
             name = f"bar{idx}"
             self.vars[name] = value
-
-
-
-
-
 
 if __name__ == "__main__":
     Hippocampus()

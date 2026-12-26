@@ -572,12 +572,15 @@ class Allele:
 # Gene_variation is going to be a 'for now' scenario for a bit as different logic will need to be for static birth
 # vs Inheritence and static birth is being built first
 # Super temporarily within static birth we can just use randos
+
+
+    # Added
     def gene_variation_assigner(self, gene):
         rando_one = random.randint(0, 1)
         if rando_one == 1:
             self.variation_bool = True
 
-
+    # Added
     def gene_variation(self):
         if self.variation_bool == True:
             # We need to add a dictionary entry with the method that needs ran based on self.gene to do individual variation logic.
@@ -947,6 +950,7 @@ class Allele:
 
 # The role of genotyper is literal in the naming- it returns a genotype for a given gene based on the Geno entries found within the corresponding entry within geno_map.
 # The Geno entries are numeric values which are used as the weights for choosing the genotype. This allows for dynamic weighting for individual genes.
+   # genotyper  is  moved
     def genotyper(self, gene):
         a, b, c = geno_map.get(gene, {}).get("Geno", (0, 0, 0))
 

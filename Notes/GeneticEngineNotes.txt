@@ -1,0 +1,7 @@
+
+#melanin_top needs to be set by TYR
+#TYRP1 should increase melanin based on dominance
+#OCA2 regulated overall melanin potential, common in blondes. Also regulates overall melanin potential for eyes
+#ASIP pushes hair towards red - red should be more midrange on color scale
+#KITLG Darkens hair in proportion to expression
+#MC1R interacts with ASIP to make either red or strawberry blonde- the more of an influence ASIP has, the more red the hair should be

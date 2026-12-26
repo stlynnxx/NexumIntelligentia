@@ -424,7 +424,7 @@ as an argument for the Punnet Logic.
 We've also skipped over to Brain.py to do a little bit of work in frontal lobe and leave ourselves a few notes for the future.
 
 
-10/22/25- We need three values (voltages in terms of hardware) fore these CU clusters.
+10/22/25- We need three values (voltages in terms of hardware) for these CU clusters.
 
 What if we make the base value an average constant for all agents that signifies "life"? As long as the agent is "alive"
 and operating, the value/voltage is sent and allows for the augment to interact with the base and create the emit.
@@ -1518,3 +1518,19 @@ possibility of running off of a fresh profile and saving it to file, running off
 a fresh genetic profile and not commiting it to the file.
 
 The {path_in} trick needs to be figure out still
+
+
+12/25/2026-
+
+I'm excited to be able to start getting back in here full time for real. NTL is finally at v0.0.1, and while it will
+require on going attention still, I can move this side back onto the main burner. I released NTL on the 23rd and have
+been on a small christmas vacation since then. It's Christmas evening, and i'm just in here poking around and figured
+I'd at least make a small entry in here.
+
+2027 has success written all over it!
+
+First I should establish where to build from for sure and what can go, as I have different versions and attempts
+at things located in this repo. Then I need to see where i'm at, what I have, and where I need to go next.
+
+
+
