@@ -1540,5 +1540,5 @@ an imported genetic profile. I did a bit of work on these paths, trying to lever
 
 Progress is progress!
 
-
+I came back and did a bit more work on importing genomes and getting them into the punnet logic!
 

@@ -41,8 +41,8 @@ class Brain:
                 if (reproduction_flag == 0):
                     # genetic profile comes from reproductive process
                     # we need to import parental genomes to be passed to Reproduction
-                    ReproductionEngine.BipotentialGonad
-                    reproduction = ReproductionEngine.Reproduction(maternal_genome, paternal_genome)
+                    ReproductionEngine.Genomer()
+
                 elif (reproduction_flag == 1):
                     # genetic profile is generated fresh
 
