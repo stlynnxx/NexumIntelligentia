@@ -32,20 +32,15 @@ class Brain:
         self.pons = self.Pons()
         self.midbrain = self.Midbrain()
         self.dopamine = self.Dopamine()
-    def neurogenesis(self, neurogensis_flag, reproduction_flag):
+    def neurogenesis(self, neurogensis_flag, origin_flag):
         # This will receive the incoming genetic profile and use the parameters to spin up the neural net.
         # The genetic profile should by default in all agnets contain the various bitfield templates.
         match neurogensis_flag:
             case 0:
+                # Genomer is handling the logic branch between parentally generated profiles and statically
+                # generated profiles
                 # neurogenesis from generated genetic profile
-                if (reproduction_flag == 0):
-                    # genetic profile comes from reproductive process
-                    # we need to import parental genomes to be passed to Reproduction
-                    ReproductionEngine.Genomer()
-
-                elif (reproduction_flag == 1):
-                    # genetic profile is generated fresh
-
+                ReproductionEngine.Genomer(origin_flag)
             case 1:
                 # neurogenesis from imported genetic profile
                 pass

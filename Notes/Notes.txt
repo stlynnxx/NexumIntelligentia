@@ -1542,3 +1542,13 @@ Progress is progress!
 
 I came back and did a bit more work on importing genomes and getting them into the punnet logic!
 
+12/27/2026-
+
+I made some more progress on that path again this morning, getting importing an actual genome from the genetics engine
+including sex for the static generation path. I think that I'm going to finish out static generation before I worry
+about parental generation or genetic profile importing.
+
+Exciting times!!
+
+
+

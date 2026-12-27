@@ -9,18 +9,25 @@ from StaticGenerator import *
 class Genomer:
     def __init__(self, origin_flag):
         self.genomes = {
-            "Maternal": {},
-            "Paternal": {}
+            "Maternal": {
+                "Sex": {},
+                "Genes": {}
+            },
+            "Paternal": {
+                "Sex": {},
+                "Genes": {}
+            }
         }
         export_gene = {}
         if origin_flag != int:
-            print("Origin flag error")
-            exit(1)
+            raise ValueError("Origin flag error")
+
+        # the init needs to be called twice
         self.genomer_init(origin_flag)
-        # self.reproduction = Reproduction
-        # the paternal genomes need to imported internally and handed off
-        self.maternal_genome = maternal_genome
-        self.paternal_genome = paternal_genome
+        # At this point the genomes should be loaded into the dict and available for the punnet logic
+        #
+        Reproduction.punnet(self.genomes["Maternal"], self.genomes["Paternal"])
+
         export_gene["export"] = self.punnet(maternal_gene, maternal_genome, paternal_gene, paternal_genome)
         self.export(export_gene["export"])
 
@@ -38,40 +45,65 @@ class Genomer:
 
     # We will need to pull the genome of each individual gene from each genome and run them through
     # the punnet logic.
-    def genome_import(self):
-        # Still coming up with ideas for this
-        # I think that we will import/export genetic profiles in nex, so we'll likely
-        # need some compiler calls here regarding parsing that information, and as of writing this comment,
-        # I don't have that set up at the moment.
-        # Let's say that imported_genome represents a genome constructed from an imported nex file, and is a dict
-        # with the contents of the imported nex file
+    def genome_import(self, origin_flag):
         imported_genome = {
             "Sex": [],
-            "SRY": []
+            "Genes": {
+                "SRY": []
+            }
         }
-        try:
-            if imported_genome["Sex"] == "Paternal":
-                self.genomes["Paternal"] = imported_genome
-            elif imported_genome["Sex"] == "Maternal":
-                self.genomes["Maternal"] = imported_genome
-        except KeyError:
-            raise KeyError("Genome error")
+        import_dict = {}
+        if origin_flag == 0:
+            # parental generation
+        elif origin_flag == 1:
+            # Static Generation
+            import_dict = GeneticsEngine.AlleleInterface()
+            # right now imported_genome is the end point of a process yet to be built
+            imported_genome["Sex"] = import_dict["Sex"]
+            for gene in imported_genome["Genes"]:
+                imported_genome["Genes"][gene] = gene
+            try:
+                if imported_genome["Sex"] == "Maternal":
+                    self.genomes["Maternal"]["Sex"] = imported_genome["Sex"]
+                    self.genomes["Maternal"]["Genes"] = imported_genome["Genes"]
 
+                elif imported_genome["Sex"] == "Paternal":
+                    self.genomes["Paternal"]["Sex"] = imported_genome["Sex"]
+                    self.genomes["Paternal"]["Genes"] = imported_genome["Genes"]
+            except KeyError:
+                raise KeyError("Genome error")
+
+    def genome_import(self):
+        imported = GeneticsEngine.AlleleInterface.export()
+        return imported
 
     def genomer_init(self, origin_flag):
-        if origin_flag == 0:
-            self.genome_import()
-            # We will now need to loop through the genes in each profile export and run them through the
-            # punnet logic
-        elif origin_flag == 1:
-            # static generation
-            StaticGenerator()
-        else:
-            print("genomer init error")
-            exit(1)
+        try:
+            if origin_flag == 0:
+                self.genome_import()
+                # We will now need to loop through the genes in each profile export and run them through the
+                # punnet logic
+            elif origin_flag == 1:
+                # static generation
+                for x in range(0,2):
+                    if x == 0:
+                        self.genomes["Maternal"] = StaticGenerator(x)
+                    elif x == 1:
+                        self.genomes["Paternal"] = StaticGenerator(x)
+                    else:
+                        print("Static generation error")
+                        exit(1)
+            else:
+                print("genomer init error")
+                exit(1)
+        except KeyError:
+            raise KeyError("Genome error")
+        if (self.genomes["Maternal"] or self.genomes["Paternal"] == NULL):
+            raise KeyError("Genome dict null")
 
-    def export(self, export_val):
-        return export_val
+
+    def export(self):
+        return self.genomes
 
 
 class Reproduction:
@@ -79,32 +111,34 @@ class Reproduction:
         self.allele_interface = GeneticsEngine.AlleleInterface()
         self.maternal_genome = maternal_genome
         self.paternal_genome = paternal_genome
-        Genomer.export()
+        self.genomes = Genomer.export()
 
-    def punnet(self, maternal_gene, maternal_genome, paternal_gene, paternal_genome):
-        maternal_gene = maternal_gene
-        maternal_genome = maternal_genome
-        paternal_gene = paternal_gene
-        paternal_genome = paternal_genome
-        export_gene = {}
-        gene = maternal_gene
-        export_genome = ""
 
-        match maternal_genome, paternal_genome:
-            case ("A", "A"):
-                export_genome = "AA"
-            case ("A", "a"):
-                export_genome = "Aa"
-            case ("a", "A"):
-                export_genome = "aA"
-            case ("a", "a"):
-                export_genome = "aa"
-            case _:
-                print("Punnet Error, contact Stevie directly if you ever see this.")
+    def punnet(self):
+        export_genome = {
+            "Genes": {},
+        }
+
+        for m_gene, p_gene in self.genomes["Maternal"]["Genes"], self.genomes["Paternal"]["Genes"]:
+            if m_gene or p_gene == NULL:
+                raise ValueError("Empty Punnet Genome error")
+            if m_gene != p_gene:
+                raise ValueError("Genome mismatch error")
+            match m_gene, p_gene:
+                case ("A", "A"):
+                    export_genome["Genes"][f"{m_gene}"] = "AA"
+                case ("A", "a"):
+                    export_genome["Genes"][f"{m_gene}"] = "Aa"
+                case ("a", "A"):
+                    export_genome["Genes"][f"{m_gene}"] = "aA"
+                case ("a", "a"):
+                    export_genome["Genes"][f"{m_gene}"] = "aa"
+                case _:
+                    raise ValueError("Punnet error")
 
         export_gene[gene] = export_genome
-        # this may not be the correct value to return
-        return export_gene[gene]
+            # this may not be the correct value to return
+            return export_gene[gene]
 
 
 

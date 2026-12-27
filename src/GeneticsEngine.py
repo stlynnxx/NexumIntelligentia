@@ -557,6 +557,9 @@ class Allele:
                 self.sex_m_f_i = "F"
             case "XY" | "XXY":
                 self.sex_m_f_i = "M"
+            case _:
+                raise ValueError("xy match error")
+        self.export_dict["sex"] = self.sex_m_f_i
 
 
 
@@ -1288,13 +1291,13 @@ class AlleleInterface:
         allele = Allele()
 
         self.alleles = {}
-        self.punnet_export_genome = {}
+        # self.punnet_export_genome = {}
         self.pheno_export = {}
         #self.exported_genome = {}
         self.phenos = ["eye_color", "hair_color", "height", "birth_weight", "sex"]
         for pheno in self.phenos:
             self.alleles[pheno] = Allele(pheno)
-            self.pheno_export = allele.export_dict
+            self.pheno_export = allele.export_dict[pheno]
             self.pheno_export[pheno] = self.export()
         return self.pheno_export
 
@@ -1307,8 +1310,20 @@ class AlleleInterface:
         # Export is called from within the init of AlleleInterface, which is called from ReproductionEngine.
         # Export will need to take all of the finalized values generated within Allele ready for export and hand them
         # off to ReproductionEngine so they can be passed into the punnet logic.
-        self.punnet_export_genome = {"OCA2": allele.oca2_geno, "HERC2": allele.herc2_geno, "ASIP": allele.asip_geno, "MC1R": allele.mc1r_geno, "KITLG": allele.kitlg_geno, "TYRP1": allele.tyrp1_geno,
-                       "IGF1": allele.IGF1_geno, "IGF2": allele.igf2_geno, "H19": allele.h19_geno, "GDF5": allele.gdf5_geno, "SOCS2": allele.socs_geno, }
+        self.punnet_export_genome = {
+            "Sex": {"Sex": allele.sex_m_f_i},
+            "Genes": {"OCA2": allele.oca2_geno,
+                      "HERC2": allele.herc2_geno,
+                      "ASIP": allele.asip_geno,
+                      "MC1R": allele.mc1r_geno,
+                      "KITLG": allele.kitlg_geno,
+                      "TYRP1": allele.tyrp1_geno,
+                       "IGF1": allele.IGF1_geno,
+                      "IGF2": allele.igf2_geno,
+                      "H19": allele.h19_geno,
+                      "GDF5": allele.gdf5_geno,
+                      "SOCS2": allele.socs_geno}
+        }
         return self.punnet_export_genome
 
 
