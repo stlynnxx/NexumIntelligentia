@@ -1288,8 +1288,6 @@ class ZygoteGenerator:
         self.gamete_two = gamete_two
 class AlleleInterface:
     def __init__(self):
-        allele = Allele()
-
         self.alleles = {}
         # self.punnet_export_genome = {}
         self.pheno_export = {}
@@ -1311,7 +1309,7 @@ class AlleleInterface:
         # Export will need to take all of the finalized values generated within Allele ready for export and hand them
         # off to ReproductionEngine so they can be passed into the punnet logic.
         self.punnet_export_genome = {
-            "Sex": {"Sex": allele.sex_m_f_i},
+            "Sex": [allele.sex_m_f_i],
             "Genes": {"OCA2": allele.oca2_geno,
                       "HERC2": allele.herc2_geno,
                       "ASIP": allele.asip_geno,

@@ -13,39 +13,20 @@ import sys, termios, tty
 # We need to abstract dopamine
 class Brain:
     def __init__(self):
-        neurogenesis_flag = 0
-        reproduction_flag = 0
-        self.brain_init()
-        neuro_ret = self.neurogenesis(neurogenesis_flag, reproduction_flag)
-        if neuro_ret != 0:
-            error("Neurogenesis error")
-            exit(1)
+        # We need to decide how we intend to collect origin_flag
+        origin_flag = 0
+        self.genome = {}
+        self.neurogenesis(origin_flag)
 
-    def brain_init(self):
-        active_network = CognitiveNetwork()
-        self.cerebrum = self.Cerebrum()
-        self.frontal_lobe = self.Frontal_Lobe()
-        self.parietal_lobe = self.Parietal_Lobe()
-        self.temporal_lobe = self.Temporal_Lobe()
-        self.occipital_lobe = self.Occipital_Lobe()
-        self.cerebellum = self.Cerebellum()
-        self.pons = self.Pons()
-        self.midbrain = self.Midbrain()
-        self.dopamine = self.Dopamine()
-    def neurogenesis(self, neurogensis_flag, origin_flag):
-        # This will receive the incoming genetic profile and use the parameters to spin up the neural net.
-        # The genetic profile should by default in all agnets contain the various bitfield templates.
-        match neurogensis_flag:
-            case 0:
-                # Genomer is handling the logic branch between parentally generated profiles and statically
-                # generated profiles
-                # neurogenesis from generated genetic profile
-                ReproductionEngine.Genomer(origin_flag)
-            case 1:
-                # neurogenesis from imported genetic profile
-                pass
-            case _:
-                pass
+
+    def neurogenesis(self,origin_flag):
+
+        # origin flag will determine whether we are generating from parents, static generation, and imported generation.
+        # The determination is done within Genomer.
+        if (origin_flag):
+            self.genome = ReproductionEngine.Genomer(origin_flag)
+        else:
+            raise ValueError("Origin flag error")
 
 
 

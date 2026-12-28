@@ -1550,5 +1550,10 @@ about parental generation or genetic profile importing.
 
 Exciting times!!
 
+12/28/2026
+
+This morning I got through importing a statically generating genome from the genetics engine and getting it over to
+Brain.py. Next I need to start doing something with all of that genetic info, and then circle back and connect the other
+pathways (parentally generated and imported genomes) to as much existing work as possible.
 
 
