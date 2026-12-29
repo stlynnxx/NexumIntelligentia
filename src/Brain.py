@@ -12,21 +12,22 @@ import sys, termios, tty
 
 # We need to abstract dopamine
 class Brain:
-    def __init__(self):
-        # We need to decide how we intend to collect origin_flag
-        origin_flag = 0
-        self.genome = {}
-        self.neurogenesis(origin_flag)
-
+    def __init__(self, origin_flag):
+        if origin_flag:
+            self.genome = {}
+            self.neurogenesis(origin_flag)
+        else:
+            raise ValueError("Origin flag error")
 
     def neurogenesis(self,origin_flag):
 
         # origin flag will determine whether we are generating from parents, static generation, and imported generation.
         # The determination is done within Genomer.
         if (origin_flag):
+            # ReproductionEngine will return the completed genome for the agent to initiate from
             self.genome = ReproductionEngine.Genomer(origin_flag)
         else:
-            raise ValueError("Origin flag error")
+            raise ValueError("Origin flag error, neurogenesis")
 
 
 

@@ -1556,4 +1556,13 @@ This morning I got through importing a statically generating genome from the gen
 Brain.py. Next I need to start doing something with all of that genetic info, and then circle back and connect the other
 pathways (parentally generated and imported genomes) to as much existing work as possible.
 
+12/29/2026-
+
+I've done some more work again today, working more on the static generation path. I set up an argparse option within
+init.py for collecitng the origin flag, and got export returned from genomer.
+
+I now need to think about my answer for a few questions from here; should I seperate the code for creating the genome and
+initializing from said genome into it's own module from the agent substrate itself?
+
+I'm leaning towards yes, but I also try to avoid rash choices.
 

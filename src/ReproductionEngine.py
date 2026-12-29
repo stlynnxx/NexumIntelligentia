@@ -22,9 +22,10 @@ class Genomer:
             "export_genome": {}
         }
         if origin_flag != int:
-            raise ValueError("Origin flag error")
+            raise ValueError("Origin flag error, genomer")
 
-        self.genomer_init(origin_flag, x)
+        export["export_genome"] = self.genomer_init(origin_flag, x)
+        return export
 
 
     def genomer_init(self, origin_flag, x):
