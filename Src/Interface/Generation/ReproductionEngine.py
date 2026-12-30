@@ -24,11 +24,11 @@ class Genomer:
         if origin_flag != int:
             raise ValueError("Origin flag error, genomer")
 
-        export["export_genome"] = self.genomer_init(origin_flag, x)
+        export["export_genome"] = self.genomer_init(origin_flag)
         return export
 
 
-    def genomer_init(self, origin_flag, x):
+    def genomer_init(self, origin_flag):
         try:
             match origin_flag:
                 case 0:
@@ -38,6 +38,7 @@ class Genomer:
                 case 1:
                     # static generation
                     for x in range(0, 2):
+                        self.StaticGenerator = StaticGenerator()
                         if x == 0:
                             self.genomes["Maternal"] = StaticGenerator(x)
                         elif x == 1:

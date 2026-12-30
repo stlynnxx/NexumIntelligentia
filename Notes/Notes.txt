@@ -1566,3 +1566,12 @@ initializing from said genome into it's own module from the agent substrate itse
 
 I'm leaning towards yes, but I also try to avoid rash choices.
 
+12/30/2026-
+
+Short work so far this morning just fixing some mistakes in the static generation path and setting up constructor;
+I think I need to turn my attention to the genetic engine for a bit next, and then come back to the actual construction.
+Logic for some stuff that will be needed immediately is not yet finished in the genetic engine, and basically, the
+constructor cannot construct if does not know what to build, and the info will come from the genetic engine.
+
+Progress is progress!
+

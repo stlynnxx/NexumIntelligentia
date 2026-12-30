@@ -1,7 +1,6 @@
 import statistics
 from getopt import error
-
-import ReproductionEngine
+from Generation import ReproductionEngine
 import StaticGenerator
 from dataclasses import dataclass
 import math
@@ -12,23 +11,19 @@ import sys, termios, tty
 
 # We need to abstract dopamine
 class Brain:
-    def __init__(self, origin_flag):
-        if origin_flag:
-            self.genome = {}
-            self.neurogenesis(origin_flag)
-        else:
-            raise ValueError("Origin flag error")
+    def __init__(self):
+        self.genome = {}
 
     def neurogenesis(self,origin_flag):
-
-        # origin flag will determine whether we are generating from parents, static generation, and imported generation.
-        # The determination is done within Genomer.
-        if (origin_flag):
+        self.ReproductionEngine = ReproductionEngine()
+        if origin_flag:
+            # origin flag will determine whether we are generating from parents, static generation, and imported generation.
+            # The determination is done within Genomer.
             # ReproductionEngine will return the completed genome for the agent to initiate from
             self.genome = ReproductionEngine.Genomer(origin_flag)
+            return self.genome
         else:
             raise ValueError("Origin flag error, neurogenesis")
-
 
 
     def cerebrum(self):
