@@ -1575,3 +1575,7 @@ constructor cannot construct if does not know what to build, and the info will c
 
 Progress is progress!
 
+I came back tonight to do some work in the genetic engine, reorganzing the geno map a bit and getting started on logic
+for determining CU network potential size with my custom NOTCH2CU gene. I used the exponential growth formula to create
+a basic function to determine a notch factor based on the genotype which is determined by genotyper before the notch
+method is called.

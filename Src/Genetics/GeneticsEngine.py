@@ -1,6 +1,7 @@
 import random
 import operator
 import statistics
+from asyncio.windows_events import NULL
 from operator import truediv
 
 from main import allele
@@ -29,40 +30,87 @@ from main import allele
 
 # Gene Idx 22 needs assigned
 geno_map = {
-                 # The SRY varitation will affect SOX9 which will affect testosterone production
-                 "SRY": {"Idx": 0,"Geno": (0.25,0.50,0.75), "SRY Active": (0,1), "Variations": ("normal", "lowered")},
-                 "SOX9" : {"Idx": 1,"Geno": (0.05,0.1,0.25), "Normal Geno": (0.01,0.09,0.1), "Lowered Geno": (0.0075,0.675,0.75), "Variations": ("normal", "lowered")},
-                 "DAX1" : {"Idx": 2,"Geno": (0.01,0.09,0.1), "mono_variants": (), "oli_variants": (), "poly_variants": ()},
-                 #Associated with episodic memory preformance
-                 "KIBRA": {"Idx": 3,"Geno": (0.01,0.09,0.1),  "mono_variants": (), "oli_variants": (), "poly_variants": ()},
-                 #Dopamine receptors; reward sensitivity, attention, novelty seeking behavior, along with DRD4
+    "Cog_Genes": {
 
-                 "Empty01" : {"Idx": 4,"Geno": (0.01,0.09,0.1),  "mono_variants": (), "oli_variants": (), "poly_variants": ()},
-                 "Empty02" : {"Idx": 5,"Geno": (0.01,0.09,0.1), "mono_variants": (), "oli_variants": (), "poly_variants": ()},
-                 "MAOA" : {"Idx": 6,"Geno": (0.01,0.09,0.1), "mono_variants": (), "oli_variants": (), "poly_variants": ()},
-                 "BDNF" : {"Idx": 7,"Geno": (0.01,0.09,0.1), "mono_variants": (), "oli_variants": (), "poly_variants": ()},
+    #Associated with episodic memory preformance
+    # - Engram retention.
+    # - Memory consolidation.
+    # - Reinforcement of associations.
+    # - Reliability of memory retrieval.
+    "KIBRA": {"Idx": 3,"Geno": (0.01,0.09,0.1),  "mono_variants": (), "oli_variants": (), "poly_variants": ()},
 
-                 #MC1R interacts with ASIP to make either red or strawberry blonde- the more of an influence ASIP has, the more red the hair should be
-                 "MC1R" : {"Idx": 8,"Geno": (0.01,0.09,0.1), "Hair": (0.20,0.40,0.60), "mono_variants": (), "oli_variants": (), "poly_variants": ()},
+    #- Cognitive development rate.
+    # - Formation of new cognitive connections.
+    # #- Adaptability throughout the agent's lifetime.
+    # #- Expansion of the cognitive substrate.
+    "BDNF" : {"Idx": 7,"Geno": (0.01,0.09,0.1), "mono_variants": (), "oli_variants": (), "poly_variants": ()},
 
-                 "HERC2": {"Idx": 10,"Melanin": (1,.50,.25),"Geno": (1.1,1.5,1.5), "Hair": (1,0.50,0.25), "mono_variants": (), "oli_variants": (), "poly_variants": ()},
-                 # TYR is essential in melanin production. OCA1A variation is a complete lack of melanin; OCA1B is a partial loss of melanin, often
-                 # with age
-                 # A reduced activity varition leads to slightly lowered skin pigment; increased in function raises melanin and is extremely rare
-                 # TYR variations also impact other melanin based attributes; lowered TYR activity lowers melanin in kind and effects eye color. This also reflects within
-                 # hair color
+    #NMDA receptor function, important for learning and memory
+    #- Sensitivity to incoming information.
+    #- Threshold for forming new associations.
+    #- Learning from repeated stimulation.
+    #- Strengthening or modifying existing engrams.
+    "GRIN2B" : {"Idx": 16,"Geno": (0.01,0.09,0.1), "mono_variants": (), "oli_variants": (), "poly_variants": ()},
 
-                # These weights are 100% random and do not reflect what they should be in any manner
-                 "TYR"  : {"Idx": 11,"Geno": (0.01,0.09,0.1), "Hair": (0.25,0.50,1), "Variations": ("OCA1A", "OCA1B","Reduction", "Gain"), "Method": "tyr", "Weights": (0.08,0.10,0.15,0.01)},
+    "Network_Parameters": {
 
-                 #Foxp2 - critical in speech and language development
-                 "FOXP2" : {"Idx": 12,"Geno": (0.01,0.09,0.1), "mono_variants": (), "oli_variants": (), "poly_variants": ()},
+        # ASPM Influencs total brain size. Mutations cause microcephaly.
+        #- Initial cognitive unit population.
+        #- Potential size of the cognitive substrate.
+        #- Regulation of cognitive unit generation.
+        "ASPM": {"Idx": 51, "Geno": (0.01, 0.09, 0.1), "Variations": ("normal", "lowered")},
 
-                 "HBB"  : {"Idx": 13,"Geno": (0.01,0.09,0.1), "mono_variants": (), "oli_variants": (), "poly_variants": ()},
-                 "PAH"  : {"Idx": 14,"Geno": (0.01,0.09,0.1), "mono_variants": (), "oli_variants": (), "poly_variants": ()},
-                 "HTT"  : {"Idx": 15,"Geno": (0.01,0.09,0.1), "mono_variants": ("normal", "expanded"), "oli_variants": (), "poly_variants": ()},
-                 #NMDA receptor function, important for learning and memory
-                 "GRIN2B" : {"Idx": 16,"Geno": (0.01,0.09,0.1), "mono_variants": (), "oli_variants": (), "poly_variants": ()},
+        #- Regulation of cognitive unit generation.
+        #- Developmental timing.
+        #- Coordination of cognitive substrate expansion.
+        # MCPH1 regulates brain development timing, and it tied to cortical volume.
+        "MCPH1": {"Idx": 51, "Geno": (0.01, 0.09, 0.1), "Variations": ("normal", "lowered")},
+
+        #- Duration of neurogenesis.
+        #- Potential for cognitive substrate expansion.
+        #- Developmental growth limits.
+        #- Continued generation of cognitive units after initialization
+        #Based on the human NOTCH2NL which Extends Neurogenesis, which leads to a thicker cortex
+        "NOTCH2CU": {"Idx": 52, "Geno": (0.01, 0.09, 0.1)},
+
+        # - Cognitive connection density.
+        # - Duration of developmental plasticity.
+        # - Rate of cognitive maturation.
+        # - Continued adaptability.
+        # SRGAP2C slows synaptic maturation whihxh can lead to prolonged plasticity and possibly higher cognition.
+        "SRGAP2C": {"Idx": 53, "Geno": (0.01, 0.09, 0.1)},
+    },
+
+
+
+    },
+    # The SRY varitation will affect SOX9 which will affect testosterone production
+    # "SRY": {"Idx": 0,"Geno": (0.25,0.50,0.75), "SRY Active": (0,1), "Variations": ("normal", "lowered")},
+    "SOX9" : {"Idx": 1,"Geno": (0.05,0.1,0.25), "Normal Geno": (0.01,0.09,0.1), "Lowered Geno": (0.0075,0.675,0.75), "Variations": ("normal", "lowered")},
+    "DAX1" : {"Idx": 2,"Geno": (0.01,0.09,0.1), "mono_variants": (), "oli_variants": (), "poly_variants": ()},
+
+    #Dopamine receptors; reward sensitivity, attention, novelty seeking behavior, along with D
+    "Empty01" : {"Idx": 4,"Geno": (0.01,0.09,0.1),  "mono_variants": (), "oli_variants": (), "poly_variants": ()},
+    "Empty02" : {"Idx": 5,"Geno": (0.01,0.09,0.1), "mono_variants": (), "oli_variants": (), "poly_variants": ()},
+    "MAOA" : {"Idx": 6,"Geno": (0.01,0.09,0.1), "mono_variants": (), "oli_variants": (), "poly_variants": ()},
+
+    #MC1R interacts with ASIP to make either red or strawberry blonde- the more of an influence ASIP has, the more red the hair should be
+    "MC1R" : {"Idx": 8,"Geno": (0.01,0.09,0.1), "Hair": (0.20,0.40,0.60), "mono_variants": (), "oli_variants": (), "poly_variants": ()},
+    "HERC2": {"Idx": 10,"Melanin": (1,.50,.25),"Geno": (1.1,1.5,1.5), "Hair": (1,0.50,0.25), "mono_variants": (), "oli_variants": (), "poly_variants": ()},
+    # TYR is essential in melanin production. OCA1A variation is a complete lack of melanin; OCA1B is a partial loss of melanin, often
+    # with age
+    # A reduced activity varition leads to slightly lowered skin pigment; increased in function raises melanin and is extremely rare
+    # TYR variations also impact other melanin based attributes; lowered TYR activity lowers melanin in kind and effects eye color. This also reflects within
+    # hair color
+    # These weights are 100% random and do not reflect what they should be in any manner
+    "TYR"  : {"Idx": 11,"Geno": (0.01,0.09,0.1), "Hair": (0.25,0.50,1), "Variations": ("OCA1A", "OCA1B","Reduction", "Gain"), "Method": "tyr", "Weights": (0.08,0.10,0.15,0.01)},
+    #Foxp2 - critical in speech and language development
+    "FOXP2" : {"Idx": 12,"Geno": (0.01,0.09,0.1), "mono_variants": (), "oli_variants": (), "poly_variants": ()},
+    "HBB"  : {"Idx": 13,"Geno": (0.01,0.09,0.1), "mono_variants": (), "oli_variants": (), "poly_variants": ()},
+    "PAH"  : {"Idx": 14,"Geno": (0.01,0.09,0.1), "mono_variants": (), "oli_variants": (), "poly_variants": ()},
+    "HTT"  : {"Idx": 15,"Geno": (0.01,0.09,0.1), "mono_variants": ("normal", "expanded"), "oli_variants": (), "poly_variants": ()},
+
+
                  #Neurotransmitter release and linked to learning ability
                  "SNAP25" : {"Idx": 17,"Geno": (0.01,0.09,0.1), "mono_variants": (), "oli_variants": (), "poly_variants": ()},
 
@@ -136,14 +184,9 @@ geno_map = {
                  "WNT4": {"Idx": 48, "Geno": (0.01, 0.09, 0.1), "Variations": ("normal", "lowered")},
                  "RSP01": {"Idx": 49, "Geno": (0.01, 0.09, 0.1), "Variations": ("normal", "lowered")},
                  "IGF2R": {"Idx": 50, "Geno": (0.01, 0.09, 0.1), "Variations": ("c.500", "c.900", "Intron Variants", "Deletion")},
-                 # ASPM Influencs total brain size. Mutations cause microcephaly.
-                 "ASPM": {"Idx": 51, "Geno": (0.01, 0.09, 0.1), "Variations": ("normal", "lowered")},
-                 # MCPH1 regulates brain development timing, and it tied to cortical volume.
-                 "MCPH1": {"Idx": 51, "Geno": (0.01, 0.09, 0.1), "Variations": ("normal", "lowered")},
-                  # NOTCH2NL Extends Neurogenesis, which leads to a thicker cortex.
-                  "NOTCH2NL": {"Idx": 52, "Geno": (0.01, 0.09, 0.1)},
-                  # SRGAP2C slows synaptic maturation whihxh can lead to prolonged plasticity and possibly higher cognition.
-                  "SRGAP2C": {"Idx": 53, "Geno": (0.01, 0.09, 0.1)},
+
+
+
                   # NRXN1 is involved in organizing synaptic connections
                   "NRXN1": {"Idx": 54, "Geno": (0.01, 0.09, 0.1)},
                   "NLGN": {"Idx": 55, "Geno": (0.01, 0.09, 0.1)},
@@ -238,7 +281,10 @@ polygene_attributes = {"eye_color", "hair_color", "height", "birth_weight", "sex
 
 
 class Allele:
-    def __init__(self,pheno_attribute):
+    def __init__(self):
+        pheno_attribute = {
+            "CU_Capacity": ["NOTCH2NL"]
+        }
         self.imprint_flag = False
         self.imprints = ["igf2"]
         self.variation_bool = False
@@ -363,27 +409,43 @@ class Allele:
         self.socs2_geno = ""
 
 
-        self.export_dict = {}
+        self.export_dict = {
+            "Cog_Vars": {
+                "NOTCH2CU": []
+            }
+        }
 
         self.gamete_one = gamete_one
         self.gamete_two = gamete_two
+    def get_gene(self, dict, lvl1):
+        return dict[lvl1]
 
 
-        #this will be for static agents- variation in sim should be inherited but we also haven't even coded that far so regardless we need to abstract it for now
+    # The role of genotyper is literal in the naming- it returns a genotype for a given gene based on the Geno entries found within the corresponding entry within geno_map.
+    # The Geno entries are numeric values which are used as the weights for choosing the genotype. This allows for dynamic weighting for individual genes.
+    def genotyper(self, lvl1,lvl2,gene):
+        if lvl1 == NULL:
+            raise ValueError("genotyper error")
+        if lvl2:
+            a, b, c = geno_map.get(lvl1,lvl2,gene, {}).get("Geno", (0, 0, 0))
+        else:
+            a, b, c = geno_map.get(lvl1, gene, {}).get("Geno", (0, 0, 0))
+        self.genotype = random.choices(['AA', 'Aa', 'aa'], weights=[a, b, c])[0]
+        match self.genotype:
+            case "AA":
+                return "AA"
+            case "Aa":
+                return "Aa"
+            case "aa":
+                return "aa"
 
-
-
-
-
-# we will need to replace hair_check with an attribute check that checks for all physical attributes and returns dicts matches based on what its checking for
-# We still need to add sex and skin color. We also need to perfect translating a height value to an actual height. I think we should implement sex before going back to height, and
-    #also be sure to add a sex mod to birth_weight
-
-
-
-
-    def checker(self):
+    def router(self):
         match self.pheno_attribute:
+            case "CU_Capacity":
+                gene_return = get_gene(self.pheno_attribute, "CU_Capacity")
+                genotype = genotyper(gene_return)
+                notch_factor = self.notch2cu(genotype)
+                self.export_dict["Cog_Vars"]["NOTCH2CU"].extend(notch_factor)
             case "eye_color":
                 self.eyes()
             case "hair_color":
@@ -399,7 +461,25 @@ class Allele:
                 print("Checker match case error: Invalid gene name")
 
 
+    def notch2cu(self, genotype):
+        # formula is A=P(1+r)^t,
+        # P = base rate
+        # r = secondary_rate
+        # t = step_rate
 
+        base_rate = 0.25
+        seconday_rate = 1
+        match genotype:
+            case "AA":
+                step_rate = 3.58496
+            case "Aa" | "aA":
+                step_rate = 3
+            case "aa":
+                step_rate = 2
+            case _:
+                raise ValueError("notch error")
+        notch_factor = base_rate * (1 + secondday_rate)**step_rate
+        return notch_factor
     def imprintng(self):
 
         # This is a very basic stand in compared to what it will really
@@ -951,20 +1031,6 @@ class Allele:
 
 
 
-# The role of genotyper is literal in the naming- it returns a genotype for a given gene based on the Geno entries found within the corresponding entry within geno_map.
-# The Geno entries are numeric values which are used as the weights for choosing the genotype. This allows for dynamic weighting for individual genes.
-   # genotyper  is  moved
-    def genotyper(self, gene):
-        a, b, c = geno_map.get(gene, {}).get("Geno", (0, 0, 0))
-
-        self.genotype = random.choices(['AA', 'Aa', 'aa'], weights=[a,b,c])[0]
-        match self.genotype:
-            case "AA":
-                return "AA"
-            case "Aa":
-                return "Aa"
-            case "aa":
-                return "aa"
 
 
 # We need to make sure that we reallt need these three methods
