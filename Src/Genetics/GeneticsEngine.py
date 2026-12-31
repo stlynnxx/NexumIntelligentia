@@ -77,6 +77,7 @@ geno_map = {
         # - Duration of developmental plasticity.
         # - Rate of cognitive maturation.
         # - Continued adaptability.
+        # In the notch method, this influences secondary_rate
         # SRGAP2C slows synaptic maturation whihxh can lead to prolonged plasticity and possibly higher cognition.
         "SRGAP2C": {"Idx": 53, "Geno": (0.01, 0.09, 0.1)},
     },
@@ -468,7 +469,6 @@ class Allele:
         # t = step_rate
 
         base_rate = 0.25
-        seconday_rate = 1
         match genotype:
             case "AA":
                 step_rate = 3.58496
@@ -478,8 +478,24 @@ class Allele:
                 step_rate = 2
             case _:
                 raise ValueError("notch error")
-        notch_factor = base_rate * (1 + secondday_rate)**step_rate
+        secondary_rate = self.srgap2c()
+        notch_factor = base_rate * (1 + secondary_rate)**step_rate
         return notch_factor
+
+    def srgap2c(self):
+        # formula for calculating secondary rate is r=0.2n_A+0.8
+        # n_A is the number of capital A's
+        # grab genotype
+        genotype = self.genotyper("Cog_Genes", "Network_Parameters", "SRGAP2C")
+        if genotype not in ("AA", "Aa", "aA", "aa"):
+            raise ValueError("srgap2c error")
+        geno_val = genotype.count("A")
+        secondary_rate = (0.2 * geno_val) + 0.8
+        return secondary_rate
+
+
+
+
     def imprintng(self):
 
         # This is a very basic stand in compared to what it will really

@@ -1579,3 +1579,11 @@ I came back tonight to do some work in the genetic engine, reorganzing the geno 
 for determining CU network potential size with my custom NOTCH2CU gene. I used the exponential growth formula to create
 a basic function to determine a notch factor based on the genotype which is determined by genotyper before the notch
 method is called.
+
+12/31/2026-
+
+I did some more work on the notch factor logic, creating an srgap2c method which uses a  r=0.2n_A+0.8 formula to
+determine the secondary rate for the notch equation. When we pick back up I need to work on the equation/method for the
+step rate and then we'll have a polygenic notch factor!
+
+Progress is progress.
