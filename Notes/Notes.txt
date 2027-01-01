@@ -1587,3 +1587,12 @@ determine the secondary rate for the notch equation. When we pick back up I need
 step rate and then we'll have a polygenic notch factor!
 
 Progress is progress.
+
+1/1/2027-
+
+New year, same battle.
+
+Let's get to work.
+
+I got a few more gene methods built out in determing a polygenic step rate and wired it all up for a dynamic,
+polygenic notch factor!

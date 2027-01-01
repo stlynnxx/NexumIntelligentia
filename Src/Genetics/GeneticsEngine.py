@@ -39,11 +39,6 @@ geno_map = {
     # - Reliability of memory retrieval.
     "KIBRA": {"Idx": 3,"Geno": (0.01,0.09,0.1),  "mono_variants": (), "oli_variants": (), "poly_variants": ()},
 
-    #- Cognitive development rate.
-    # - Formation of new cognitive connections.
-    # #- Adaptability throughout the agent's lifetime.
-    # #- Expansion of the cognitive substrate.
-    "BDNF" : {"Idx": 7,"Geno": (0.01,0.09,0.1), "mono_variants": (), "oli_variants": (), "poly_variants": ()},
 
     #NMDA receptor function, important for learning and memory
     #- Sensitivity to incoming information.
@@ -64,7 +59,7 @@ geno_map = {
         #- Developmental timing.
         #- Coordination of cognitive substrate expansion.
         # MCPH1 regulates brain development timing, and it tied to cortical volume.
-        "MCPH1": {"Idx": 51, "Geno": (0.01, 0.09, 0.1), "Variations": ("normal", "lowered")},
+        "MCUPH1": {"Idx": 51, "Geno": (0.01, 0.09, 0.1), "Variations": ("normal", "lowered")},
 
         #- Duration of neurogenesis.
         #- Potential for cognitive substrate expansion.
@@ -80,6 +75,12 @@ geno_map = {
         # In the notch method, this influences secondary_rate
         # SRGAP2C slows synaptic maturation whihxh can lead to prolonged plasticity and possibly higher cognition.
         "SRGAP2C": {"Idx": 53, "Geno": (0.01, 0.09, 0.1)},
+
+        #- Cognitive development rate.
+        # - Formation of new cognitive connections.
+        # #- Adaptability throughout the agent's lifetime.
+        # #- Expansion of the cognitive substrate.
+        "BDNFF" : {"Idx": 7,"Geno": (0.01,0.09,0.1), "mono_variants": (), "oli_variants": (), "poly_variants": ()},
     },
 
 
@@ -468,17 +469,42 @@ class Allele:
         # r = secondary_rate
         # t = step_rate
 
+        # formula for step rate is
+
+        # g = min + (max - min)4p(1-p)}
+
+        # Development will come as a live value eventually, but I have yet to
+        # build the logic for it so this is a temporary stand in
+
+        development_rate = 1
+        inital_step = 2
+
+
         base_rate = 0.25
         match genotype:
             case "AA":
-                step_rate = 3.58496
+                step_max_val = 3.58496
             case "Aa" | "aA":
-                step_rate = 3
+                step_max_val = 3
             case "aa":
-                step_rate = 2
+                step_max_val = 2
             case _:
                 raise ValueError("notch error")
+        step_max_rate = self.mcuph1()
+        step_min_rate = self.bdnff(step_max_rate)
         secondary_rate = self.srgap2c()
+        # Normalize developmental progress
+        p = (development - initial_step) / (
+                step_ceiling - initial_step
+        )
+        # Calculate current developmental growth rate
+        growth_rate = g_min + (g_max - g_min) * 4 * p * (1 - p)
+        # Advance development without exceeding ceiling
+        development = min(
+            step_ceiling, development + growth_rate
+        )
+        # Convert development to a whole step
+        step_rate = int(development)
         notch_factor = base_rate * (1 + secondary_rate)**step_rate
         return notch_factor
 
@@ -489,9 +515,31 @@ class Allele:
         genotype = self.genotyper("Cog_Genes", "Network_Parameters", "SRGAP2C")
         if genotype not in ("AA", "Aa", "aA", "aa"):
             raise ValueError("srgap2c error")
-        geno_val = genotype.count("A")
-        secondary_rate = (0.2 * geno_val) + 0.8
+        n_A = genotype.count("A")
+        secondary_rate = (0.2 * n_A) + 0.8
         return secondary_rate
+
+    def mcuph1(self):
+        # This will handle max growth rate
+        # Maths-
+        # max = 0.2n_A+0.2
+        genotype = self.genotyper("Cog_Genes", "Network_Parameters", "MCUPH1C")
+        n_A = genotype.count("A")
+        max = (0.2 * n_A) + 0.2
+        return max
+
+    def bdnff(self, max):
+        # Maths-
+        # q=0.05n_A+0.15
+        # min = max * q
+        # This will handle minimum growth rate calc
+        genotype = self.genotyper("Cog_Genes", "Network_Parameters", "BDNFF")
+        n_A = genotype.count("A")
+        q = (0.05 * n_A) + 0.15
+        min = max * q
+        return min
+
+
 
 
 
