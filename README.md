@@ -51,8 +51,8 @@ Mission Statement:<br>
 
 The Nexum Framework is an attempt to think of digital cognition from a different angle. 
 
-The superior design ethos of the project is not a call to name other technologies inferior but a personal 
-code of engineer ethics; everything I design for this project is the best solution for the given problem that
+The superior design ethos of the project is not a call to name other technologies as inferior but a personal 
+code of engineering ethics; everything I design for this project is the best solution for the given problem that
 I am capable of engineering at that moment, and should be continually revised to ensure it truly is the superior choice.
 Superior design means never accepting engineering shortcuts and doing the best that the present version of you can do.
 I ask any contributors to bring the same ethos to their work with this project. 
