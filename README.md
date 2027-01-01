@@ -1,4 +1,11 @@
-# Nexum Intelligentia
+# The Nexum Framework
+
+The Nexum framework is an attempt at exploring digital cognition from a human inspired design.
+
+It is comprised of two major systems; the Nexum Intelligentia Cognitive Substrate (found in this repo), and the Nexum Neurotransmission Language complier, or NexumNTL for short,
+currently found at https://github.com/stlynnxx/NexumNTL to be moved into this repo in the near future as well. 
+
+## Nexum Intelligentia
 
 An experimental framework for human-inspired intelligence.
 Rewriting the current tech narrative through superior design and open-hearted machines.
