@@ -7,8 +7,7 @@ currently found at https://github.com/stlynnxx/NexumNTL to be moved into this re
 
 ## Nexum Intelligentia
 
-An experimental framework for human-inspired intelligence.
-Rewriting the current tech narrative through superior design and open-hearted machines.
+An experimental framework for human-inspired intelligence.<br>
 
 Nexum Intelligentia is a research and development framework, currently implemented primarily in Python, exploring an alternative approach to artificial intelligence through cognitive architecture, associative memory, inherited computational characteristics and experience-dependent development.
 
@@ -46,6 +45,18 @@ NexumNTL supports human-readable .nex input, encoded .nexc documents and binary 
 
 Within Intelligentia, NTL is intended to support acquired knowledge, memory exchange and, eventually, the representation of genetic profiles. The integration of NTL with the cognitive substrate is an active development objective.
 
+## Project philosophy
+Mission Statement:<br>
+*Rewriting the current tech narrative through superior design and open-hearted machines.*
+
+The Nexum Framework is an attempt to think of digital cognition from a different angle. 
+
+The superior design ethos of the project is not a call to name other technologies inferior but a personal 
+code of engineer ethics; everything I design for this project is the best solution for the given problem that
+I am capable of engineering at that moment, and should be continually revised to ensure it truly is the superior choice.
+Superior design means never accepting engineering shortcuts and doing the best that the present version of you can do.
+I ask any contributors to bring the same ethos to their work with this project. 
+
 ## Current status
 Intelligentia is in early development and is not yet a complete or production-ready agent framework.
 
@@ -74,12 +85,6 @@ Intelligentia is an experimental architecture with a specific design philosophy.
 
 Areas where contributions may be especially valuable include software correctness, testing, technical documentation, memory integration and computational modeling.
 
-## Project philosophy
-Intelligentia is driven by the belief that artificial intelligence need not be limited to a single architectural approach. The project aims to investigate whether inherited developmental rules, associative knowledge and experience-dependent adaptation can provide a useful foundation for a different kind of artificial cognitive system.
-
-The framework's capabilities will be established through implementation, testing and reproducible experiments, rather than assumed from biological inspiration alone.
-
-Human-inspired intelligence, not a simulation of human biology.
 
 ## Maintainer
 Created and maintained by Stevie Lynn (stlynnxx) <br>
