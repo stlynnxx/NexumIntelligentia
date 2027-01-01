@@ -1,4 +1,5 @@
-Nexum Intelligentia
+# Nexum Intelligentia
+
 An experimental framework for human-inspired intelligence.
 Rewriting the current tech narrative through superior design and open-hearted machines.
 
@@ -8,7 +9,10 @@ Nexum Intelligentia is a research and development framework, currently implement
 The goal is not to reproduce the human brain or simulate human intelligence at a biological level. Rather, Intelligentia takes inspiration from biological development and cognition and applies those principles to the design of artificial agents.
 
 Development began in July 2025. The project is entering public development at the beginning of 2027.
-Core architecture
+
+
+## Core architecture
+
 Genetics and neurogenesis
 Intelligentia's genetics engine is intended to establish an agent's inherited cognitive characteristics and developmental potential. Rather than assigning an agent a single intelligence value, the framework explores how multiple interacting genes can influence computational properties such as cognitive capacity, growth, plasticity and resource regulation.
 
@@ -34,7 +38,8 @@ The @ marker identifies a reference to another memory key, allowing knowledge to
 NexumNTL supports human-readable .nex input, encoded .nexc documents and binary engram export. Its initial release, v0.0.1, was published on December 23, 2026.
 
 Within Intelligentia, NTL is intended to support acquired knowledge, memory exchange and, eventually, the representation of genetic profiles. The integration of NTL with the cognitive substrate is an active development objective.
-Current status
+
+## Current status
 Intelligentia is in early development and is not yet a complete or production-ready agent framework.
 
 An earlier proof of concept demonstrated an agent with a rudimentary genetic profile and memory-dependent behavior: it accepted numeric input, remembered previous interactions and modified subsequent responses accordingly.
@@ -42,7 +47,8 @@ An earlier proof of concept demonstrated an agent with a rudimentary genetic pro
 The current effort builds on that proof of concept through a more extensible genetics engine, neurogenesis pipeline and associative-memory architecture. Static genome generation has reached the point of passing genetic information to the developing substrate. Other generation pathways and the revised cognitive architecture remain works in progress.
 
 The repository contains experimental implementations and legacy code from earlier design iterations. Interfaces and internal structures may change as the framework develops.
-Development roadmap
+
+## Development roadmap
 The immediate objective is a functional standalone agent. The broader simulation environment is a later goal, rather than a prerequisite for the initial framework.
 - [ ] Complete and validate cognitive gene expression and the static generation pathway.
 - [ ] Complete parental and NexumNTL-based imported genome generation.
@@ -53,19 +59,22 @@ The immediate objective is a functional standalone agent. The broader simulation
 - [ ] Expand developmental, communication and reasoning capabilities through testing and experimentation.
 - [ ] Explore a developer-facing SDK and a broader multi-agent simulation environment.
 This roadmap reflects the current direction of the project and is subject to change as development continues.
-Contributing
+
+## Contributing
 Thoughtful contributions, technical discussion and constructive criticism are welcome.
 
 Intelligentia is an experimental architecture with a specific design philosophy. For substantial changes, please open an issue to discuss the proposed approach before beginning implementation. Keep pull requests focused on their stated scope and include tests or reproducible examples where practical.
 
 Areas where contributions may be especially valuable include software correctness, testing, technical documentation, memory integration and computational modeling.
-Project philosophy
+
+## Project philosophy
 Intelligentia is driven by the belief that artificial intelligence need not be limited to a single architectural approach. The project aims to investigate whether inherited developmental rules, associative knowledge and experience-dependent adaptation can provide a useful foundation for a different kind of artificial cognitive system.
 
 The framework's capabilities will be established through implementation, testing and reproducible experiments, rather than assumed from biological inspiration alone.
 
 Human-inspired intelligence, not a simulation of human biology.
-Maintainer
-Created and maintained by Stevie Lynn (stlynnxx)
+
+## Maintainer
+Created and maintained by Stevie Lynn (stlynnxx) <br>
 *All parts of the Nexum Intellgentia Framework stand in memory of my mom, Kelly.
 I miss you.*
